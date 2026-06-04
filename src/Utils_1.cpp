@@ -25,7 +25,6 @@ bool parseArguments(int argc, char **argv)
     }
     std::string portStr = argv[1];
     std::string password = argv[2];
-
     if (!isValidPort(portStr))
     {
         std::cerr << RED << "Error: invalid port (1 - 65535)" << std::endl;
