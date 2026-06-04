@@ -9,8 +9,9 @@ void Server::handle_signal(int signo)
     Server::signal_flag = true;
 }
 
-// Server::Server() {} 
-Server::Server(){}
+Server::Server() {}
+
+Server::~Server() {} 
 
 Server::Server(int port, std::string password)
 {
@@ -20,5 +21,7 @@ Server::Server(int port, std::string password)
 
 void Server::initServer()
 {
-    
+    _serverSocket = socket(AF_INET, SOCK_STREAM, 0);
+    if (_serverSocket == -1)
+        throw std::runtime_error("Failed to create socket");
 }
