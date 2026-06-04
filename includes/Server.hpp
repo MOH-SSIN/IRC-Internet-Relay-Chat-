@@ -22,7 +22,7 @@ class Server
         static bool signal_flag;
 
         // Étape 1 : Créer la socket, bind et listen
-        void    initServer(); 
+        void    initServer();
         // Étape 2 : La boucle principale (poll)
         void    run();
         // Étape 3 : Accepter un nouveau client

@@ -16,4 +16,9 @@ Server::Server(int port, std::string password)
 {
     this->_port = port;
     this->_password = password;
-} 
+}
+
+void Server::initServer()
+{
+    
+}

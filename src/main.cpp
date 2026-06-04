@@ -7,7 +7,6 @@ void process_signal()
     signal(SIGPIPE, SIG_IGN);
     signal(SIGINT, Server::handle_signal);
     signal(SIGQUIT, Server::handle_signal);
-
 }
 
 int main(int argc, char **argv)

@@ -9,8 +9,9 @@ bool isValidPort(const std::string& portStr)
         if (!std::isdigit(portStr[i]))
             return (false);
     }
-    int port = std::atoi(portStr.c_str());
-    if (port < 1 || port > 65535)
+    char* endptr;
+    long port = std::strtol(portStr.c_str(), &endptr, 10);
+    if (*endptr != '\0' || port < 1 || port > 65535)
         return (false);
     return (true);
 }
