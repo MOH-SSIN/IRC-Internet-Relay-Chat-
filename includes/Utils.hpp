@@ -12,5 +12,4 @@
 
 bool parseArguments(int argc, char **argv, int &port, std::string &password);
 
-
 #endif

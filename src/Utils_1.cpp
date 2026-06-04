@@ -19,7 +19,7 @@ bool parseArguments(int argc, char **argv, int &port, std::string &password)
 {
     if (argc != 3)
     {
-        std::cerr << RED "Usage: ./ircserv <port> <password>" << std::endl;
+        std::cerr << RED << "Usage: ./ircserv <port> <password>" << std::endl;
         return (false);
     }
     std::string portStr = argv[1];
@@ -27,13 +27,13 @@ bool parseArguments(int argc, char **argv, int &port, std::string &password)
 
     if (!isValidPort(portStr))
     {
-        std::cerr << RED "Error: invalid port (1 - 65535)" << std::endl;
+        std::cerr << RED << "Error: invalid port (1 - 65535)" << std::endl;
         return (false);
     }
     port = std::atoi(portStr.c_str());
     if (password.empty())
     {
-        std::cerr << RED "Error: password cannot be empty" << std::endl;
+        std::cerr << RED << "Error: password cannot be empty" << std::endl;
         return (false);
     }
     return (true);

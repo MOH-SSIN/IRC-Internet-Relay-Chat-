@@ -8,6 +8,15 @@ int main(int argc, char **argv)
 
     if (!parseArguments(argc, argv, port, password))
         return (1);
+    try
+    {
+
+    }
+    catch(const std::exception &e)
+    {
+        std::cerr << e.what() << "\n";
+    }
+    
 
     std::cout << GREEN "Port: " << port << std::endl;
     std::cout << GREEN "Password: " << password << std::endl;
