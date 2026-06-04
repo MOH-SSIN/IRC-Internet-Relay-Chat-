@@ -12,26 +12,17 @@ void process_signal()
 
 int main(int argc, char **argv)
 {
-    // int port;
-    // std::string password;
-
     if (!parseArguments(argc, argv))
         return (1);
     try
     {
         process_signal();
+        std::cout << GREEN "Port: " << argv[1] << std::endl;
+        std::cout << GREEN "Password: " << argv[2] << std::endl;
     }
     catch(const std::exception &e)
     {
         std::cerr << e.what() << "\n";
     }
-    
-
-    std::cout << GREEN "Port: " << argv[1] << std::endl;
-    std::cout << GREEN "Password: " << argv[2] << std::endl;
-
-    // Server server(port, password);
-    // server.start();
-
-    return 0;
+    return (0);
 }
