@@ -14,21 +14,21 @@ class Server
         std::vector<struct pollfd> _fds;
 
     public:
+        Server();
         Server(int port, std::string password);
         ~Server();
 
+        static void handle_signal(int signo);
+        static bool signal_flag;
+
         // Étape 1 : Créer la socket, bind et listen
         void    initServer(); 
-
         // Étape 2 : La boucle principale (poll)
         void    run();
-
         // Étape 3 : Accepter un nouveau client
         void    acceptNewClient();
-
         // Étape 4 : Lire les données d'un client existant
         void    receiveData(int clientFd);
-
         // Étape 5 : Nettoyage
         void    closeConnection(int fd);
 };
