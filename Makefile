@@ -1,6 +1,6 @@
 NAME = ircserv
 
-CXX = c++
+CPP = c++
 CPPFLAGS = -Wall -Wextra -Werror -std=c++98
 
 SRCS = ./src/main.cpp ./src/Utils_1.cpp ./src/Server.cpp ./src/Client.cpp
@@ -18,11 +18,11 @@ all: $(NAME)
 
 $(NAME): $(OBJS)
 	@printf "$(GRAY) - Compiling ircserv...\n$(RESET)"
-	@$(CXX) $(CPPFLAGS) $(OBJS) -o $(NAME)
+	@$(CPP) $(CPPFLAGS) $(OBJS) -o $(NAME)
 	@printf "$(GREEN) - Executable ready.\n$(RESET)"
 
 %.o: %.cpp $(HEADERS)
-	@$(CXX) $(CPPFLAGS) -c $< -o $@
+	@$(CPP) $(CPPFLAGS) -c $< -o $@
 
 clean:
 	@rm -f $(OBJS)

@@ -4,6 +4,7 @@
 #include <iostream>
 #include <string>
 #include <cstdlib>
+#include <vector>
 
 #define GREEN   "\033[32m"
 #define RED     "\033[31m"
