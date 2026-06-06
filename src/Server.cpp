@@ -5,7 +5,6 @@ bool Server::signal_flag = false;
 void Server::handle_signal(int signo)
 {
     (void)signo;
-    std::cout << std::endl << "[INFO] Signal Received!" << std::endl;
     Server::signal_flag = true;
 }
 
@@ -52,4 +51,40 @@ void Server::initServer()
     serverPollFd.fd = _serverSocket;
     serverPollFd.events = POLLIN;
     _fds.push_back(serverPollFd);
+}
+
+void Server::run()
+{
+    std::cout << GREEN "Server is running... Waiting for connections." RESET << std::endl;
+
+    // La boucle tourne a l'infini tant qu'on ne fait pas Ctrl+C (signal_flag passe à true)
+    while (Server::signal_flag == false)
+    {
+        // -1 signifie que poll() attend indéfiniment qu'un événement arrive (pas de timeout).
+        int pollCount = poll(&_fds[0], _fds.size(), -1);
+
+        // Si poll renvoie -1 et que ce n'est pas a cause d'un signal, on throw une erreur
+        if (pollCount == -1 && Server::signal_flag == false)
+            throw std::runtime_error("poll() failed");
+
+        //On parcourt notre vecteur _fds pour voir qui a de l'activite
+        for (size_t i = 0; i < _fds.size(); i++)
+        {
+            // On verifie si le Kernel a allume le bit POLLIN sur cette socket
+            if (_fds[i].revents & POLLIN)
+            {
+                // Evenement POLLIN sur le serveur = NOUVEAU CLIENT QUI FRAPPE A LA PORTE
+                if (_fds[i].fd == _serverSocket)
+                {
+                    // acceptNewClient();
+                }
+                // Evenement POLLIN sur un client = LE CLIENT A ENVOYE UN MESSAGE (OU S'EST DECONNECTE)
+                else
+                {
+                    // receiveData(_fds[i].fd);
+                }
+            }
+        }
+    }
+    std::cout << std::endl << BLACK << "[INFO] Server shutting down..." << RESET << std::endl;
 }
