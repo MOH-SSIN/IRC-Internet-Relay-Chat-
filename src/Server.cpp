@@ -63,8 +63,6 @@ void Server::run()
     {
         // -1 signifie que poll() attend indéfiniment qu'un événement arrive (pas de timeout).
         int pollCount = poll(&_fds[0], _fds.size(), -1);
-
-        // Si poll renvoie -1 et que ce n'est pas a cause d'un signal, on throw une erreur
         if (pollCount == -1 && Server::signal_flag == false)
             throw std::runtime_error("poll() failed");
 
