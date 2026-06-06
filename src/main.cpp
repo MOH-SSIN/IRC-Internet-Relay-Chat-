@@ -17,6 +17,7 @@ int main(int argc, char **argv)
     {
         Server server(std::atoi(argv[1]), std::string(argv[2]));
         process_signal();
+        server.initServer();
         std::cout << GREEN "Port: " << argv[1] << std::endl;
         std::cout << GREEN "Password: " << argv[2] << std::endl;
     }
