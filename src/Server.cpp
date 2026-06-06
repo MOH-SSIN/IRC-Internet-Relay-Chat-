@@ -34,19 +34,15 @@ void Server::initServer()
     // 3. Mode NON-BLOQUANT (Exigence sujet)
     if (fcntl(_serverSocket, F_SETFL, O_NONBLOCK) == -1)
         throw std::runtime_error("Failed to set non-blocking mode");
-
     // 4. Préparation de l'adresse et Bind
     addr.sin_family = AF_INET;
     addr.sin_addr.s_addr = INADDR_ANY; // Écoute sur toutes les interfaces
     addr.sin_port = htons(_port);      // Conversion en format réseau (Big Endian)
-
     if (bind(_serverSocket, (struct sockaddr *)&addr, sizeof(addr)) == -1)
         throw std::runtime_error("Failed to bind socket");
-
     // 5. Listen
     if (listen(_serverSocket, SOMAXCONN) == -1)
         throw std::runtime_error("Failed to listen");
-
     // 6. Ajouter la socket au vecteur pollfd
     struct pollfd serverPollFd;
     serverPollFd.fd = _serverSocket;
