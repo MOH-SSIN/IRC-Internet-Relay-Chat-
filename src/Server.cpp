@@ -50,6 +50,7 @@ void Server::initServer()
     struct pollfd serverPollFd;
     serverPollFd.fd = _serverSocket;
     serverPollFd.events = POLLIN;
+    serverPollFd.revents = 0;
     _fds.push_back(serverPollFd);
 }
 
