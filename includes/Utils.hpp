@@ -10,6 +10,7 @@
 #include <netinet/in.h> //struct sockaddr_in
 #include <fcntl.h> //
 #include <cstdlib> //strtol
+#include <unistd.h> //close
 
 
 #define RESET   "\033[0m"

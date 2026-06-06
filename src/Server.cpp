@@ -56,7 +56,7 @@ void Server::initServer()
 
 void Server::run()
 {
-    std::cout << GREEN "Server is running... Waiting for connections." RESET << std::endl;
+    std::cout << YELLOW "Server is running... Waiting for connections." RESET << std::endl;
 
     // La boucle tourne a l'infini tant qu'on ne fait pas Ctrl+C (signal_flag passe à true)
     while (Server::signal_flag == false)
@@ -75,7 +75,7 @@ void Server::run()
                 // Evenement POLLIN sur le serveur = NOUVEAU CLIENT QUI FRAPPE A LA PORTE
                 if (_fds[i].fd == _serverSocket)
                 {
-                    // acceptNewClient();
+                    acceptNewClient();
                 }
                 // Evenement POLLIN sur un client = LE CLIENT A ENVOYE UN MESSAGE (OU S'EST DECONNECTE)
                 else
@@ -86,4 +86,34 @@ void Server::run()
         }
     }
     std::cout << std::endl << BLACK << "[INFO] Server shutting down..." << RESET << std::endl;
+}
+
+void Server::acceptNewClient()
+{
+    struct sockaddr_in clientAddr;
+    socklen_t clientLen = sizeof(clientAddr);
+
+    // accept() cree une TOUTE NOUVELLE socket dediee a ce client precis
+    int clientSocket = accept(_serverSocket, (struct sockaddr *)&clientAddr, &clientLen);
+    if (clientSocket == -1)
+    {
+        std::cerr << "[ERROR] accept() failed" << std::endl;
+        return;
+    }
+    // 2. EXIGENCE DU SUJET : On rend immediatement cette nouvelle socket NON-BLOQUANTE
+    if (fcntl(clientSocket, F_SETFL, O_NONBLOCK) == -1)
+    {
+        close(clientSocket);
+        std::cerr << "[ERROR] fcntl() failed on client" << std::endl;
+        return;
+    }
+
+    // 3. On prepare la structure pollfd pour ce nouveau client
+    struct pollfd clientPollFd;
+    clientPollFd.fd = clientSocket;
+    clientPollFd.events = POLLIN;
+    clientPollFd.revents = 0;
+    _fds.push_back(clientPollFd);
+
+    std::cout << GREEN << "[INFO] New client connected on fd " << clientSocket << RESET << std::endl;
 }
