@@ -28,9 +28,11 @@ class Server
         // Étape 3 : Accepter un nouveau client
         void    acceptNewClient();
         // Étape 4 : Lire les données d'un client existant
-        void    receiveData(int clientFd);
+        void    receiveData(size_t clientFd);
         // Étape 5 : Nettoyage
         void    closeConnection(int fd);
+
+        void disconnectClient(size_t index);
 };
 
 #endif

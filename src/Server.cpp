@@ -81,7 +81,7 @@ void Server::run()
                 // Evenement POLLIN sur un client = LE CLIENT A ENVOYE UN MESSAGE (OU S'EST DECONNECTE)
                 else
                 {
-                    // receiveData(_fds[i].fd);
+                    receiveData(i);
                 }
             }
         }
@@ -116,5 +116,43 @@ void Server::acceptNewClient()
     clientPollFd.revents = 0;
     _fds.push_back(clientPollFd);
 
-    std::cout << GREEN << " ● [INFO] New client 👤 connected on fd " << clientSocket << RESET << std::endl;
+    std::cout << " ● " << GREEN "[INFO] New lient 👤 connected on fd " << clientSocket << RESET << std::endl;
+}
+
+void Server::receiveData(size_t index) // <-- Changé en size_t index
+{
+    char buffer[1024];
+    int clientFd = _fds[index].fd;
+    
+    ssize_t bytesRead = recv(clientFd, buffer, sizeof(buffer) - 1, 0);
+
+    if (bytesRead < 0)
+    {
+        std::cerr << "● [ERROR] recv() failed for fd " << clientFd << std::endl;
+        return;
+    }
+    if (bytesRead == 0)
+    {
+        std::cout << " ● " << RED "[INFO] Client 👤 disconnected on fd " << clientFd << std::endl;
+        
+        // On passe le bon index ici
+        this->disconnectClient(index); 
+        return;
+    }
+    
+    // Reste de ton traitement de données ici...
+}
+
+void Server::disconnectClient(size_t index)
+{
+    int client_fd = _fds[index].fd;
+
+    // 1. Fermer le socket
+    close(client_fd);
+
+    // 2. Retirer le client du tableau de poll
+    _fds.erase(_fds.begin() + index);
+
+    // 3. Supprimer le client de tes containers (ex: std::map<int, Client>)
+    // _clients.erase(client_fd);
 }
