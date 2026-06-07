@@ -56,7 +56,7 @@ void Server::initServer()
 
 void Server::run()
 {
-    std::cout << YELLOW "Server is running... Waiting for connections." RESET << std::endl;
+    std::cout << YELLOW "➤ Server is running... Waiting for connections 🌐" RESET << std::endl;
 
     // La boucle tourne a l'infini tant qu'on ne fait pas Ctrl+C (signal_flag passe à true)
     while (Server::signal_flag == false)
@@ -115,5 +115,5 @@ void Server::acceptNewClient()
     clientPollFd.revents = 0;
     _fds.push_back(clientPollFd);
 
-    std::cout << GREEN << "[INFO] New client connected on fd " << clientSocket << RESET << std::endl;
+    std::cout << GREEN << " ● [INFO] New client 👤 connected on fd " << clientSocket << RESET << std::endl;
 }
