@@ -12,7 +12,6 @@
 #include <cstdlib> //strtol
 #include <unistd.h> //close
 #include <map>
-#include "../includes/Server.hpp"
 
 
 #define RESET   "\033[0m"

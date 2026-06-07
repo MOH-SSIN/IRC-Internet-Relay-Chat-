@@ -36,5 +36,6 @@ class Server
 
         void disconnectClient(size_t index);
 };
+void parse_message(const std::string &msg1, Client &client, Server &server);
 
 #endif

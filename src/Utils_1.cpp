@@ -1,4 +1,6 @@
 #include "../includes/Utils.hpp"
+#include "../includes/Client.hpp"
+#include "../includes/Server.hpp"
 
 bool isValidPort(const std::string& portStr)
 {

@@ -1,4 +1,5 @@
 #include "../includes/Server.hpp"
+#include "../includes/Client.hpp"
 #include "../includes/Utils.hpp"
 
 bool Server::signal_flag = false;
@@ -119,7 +120,24 @@ void Server::acceptNewClient()
     clientPollFd.revents = 0;
     _fds.push_back(clientPollFd);
 
+    _clients[clientSocket] = Client(clientSocket);
+
     std::cout << " ● " << GREEN "[INFO] New lient 👤 connected on fd " << clientSocket << RESET << std::endl;
+}
+
+
+void Server::disconnectClient(size_t index)
+{
+    int client_fd = _fds[index].fd;
+
+    // 1. Fermer le socket
+    close(client_fd);
+
+    // 2. Retirer le client du tableau de poll
+    _fds.erase(_fds.begin() + index);
+
+    // 3. Supprimer le client de tes containers (ex: std::map<int, Client>)
+    _clients.erase(client_fd);
 }
 
 void Server::receiveData(size_t index)
@@ -143,38 +161,31 @@ void Server::receiveData(size_t index)
     std::string msg(buffer);
     if (msg.empty())
         return ;
-    // _clients[clientFd].appendToBuffer(msg);
-    // std::string bufferData = _clients[clientFd].getBuffer();
-    // size_t pos = 0;
-    // while ((pos = bufferData.find('\n')) != std::string::npos)
-    // {
-    //     std::string line = bufferData.substr(0, pos + 1);
+    _clients[clientFd].appendToBuffer(msg);
+    std::string bufferData = _clients[clientFd].getBuffer();
+    size_t pos = 0;
+    while ((pos = bufferData.find('\n')) != std::string::npos)
+    {
+        std::string line = bufferData.substr(0, pos + 1);
 
-    //     std::cout << "Client " << clientFd
-    //             << " sent: " << line;
+        std::cout << "   ✶ Client " << clientFd
+                << " sent: " << line;
 
-    //     parse_message(line, _clients[clientFd], *this);
+        parse_message(line, _clients[clientFd], *this);
 
-    //     bufferData.erase(0, pos + 1);
-    // }
-    // _clients[clientFd].clearBuffer();
+        bufferData.erase(0, pos + 1);
+    }
+    _clients[clientFd].clearBuffer();
 
-    // if (!bufferData.empty())
-    // {
-    //     _clients[clientFd].appendToBuffer(bufferData);
-    // }
+    if (!bufferData.empty())
+    {
+        _clients[clientFd].appendToBuffer(bufferData);
+    }
 }
 
-void Server::disconnectClient(size_t index)
+void parse_message(const std::string &msg1, Client &client, Server &server)
 {
-    int client_fd = _fds[index].fd;
-
-    // 1. Fermer le socket
-    close(client_fd);
-
-    // 2. Retirer le client du tableau de poll
-    _fds.erase(_fds.begin() + index);
-
-    // 3. Supprimer le client de tes containers (ex: std::map<int, Client>)
-    // _clients.erase(client_fd);
+    (void)msg1;
+    (void)client;
+    (void)server;
 }
