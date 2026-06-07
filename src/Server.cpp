@@ -56,7 +56,7 @@ void Server::initServer()
 
 void Server::run()
 {
-    std::cout << YELLOW "➤ Server is running... Waiting for connections 🌐" RESET << std::endl;
+    std::cout << YELLOW "➤ Server is running... Waiting for connections 🌐"  << RESET << std::endl;
 
     // La boucle tourne a l'infini tant qu'on ne fait pas Ctrl+C (signal_flag passe à true)
     while (Server::signal_flag == false)
@@ -119,7 +119,7 @@ void Server::acceptNewClient()
     std::cout << " ● " << GREEN "[INFO] New lient 👤 connected on fd " << clientSocket << RESET << std::endl;
 }
 
-void Server::receiveData(size_t index) // <-- Changé en size_t index
+void Server::receiveData(size_t index)
 {
     char buffer[1024];
     int clientFd = _fds[index].fd;
@@ -133,7 +133,7 @@ void Server::receiveData(size_t index) // <-- Changé en size_t index
     }
     if (bytesRead == 0)
     {
-        std::cout << " ● " << RED "[INFO] Client 👤 disconnected on fd " << clientFd << std::endl;
+        std::cout << " ● " << RED "[INFO] Client 👤 disconnected on fd " <<  RESET << clientFd << std::endl;
         
         // On passe le bon index ici
         this->disconnectClient(index); 
