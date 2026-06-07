@@ -2,6 +2,7 @@
 #define SERVER_HPP
 
 #include "../includes/Utils.hpp"
+#include "../includes/Client.hpp"
 
 class Server
 {
@@ -12,6 +13,7 @@ class Server
         
         // Le tableau pour poll() : contient tous les FDs à surveiller
         std::vector<struct pollfd> _fds;
+        std::map<int , Client> _clients;//
 
     public:
         Server();

@@ -1,2 +1,12 @@
-#ifndef SERVER_HPP
-#define SERVER_HPP
+#ifndef CLIENT_HPP
+#define CLIENT_HPP
+
+#include "../includes/Utils.hpp"
+
+class Client
+{
+
+};
+
+
+#endif

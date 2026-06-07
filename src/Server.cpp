@@ -126,24 +126,43 @@ void Server::receiveData(size_t index)
 {
     char buffer[1024];
     int clientFd = _fds[index].fd;
-    
-    ssize_t bytesRead = recv(clientFd, buffer, sizeof(buffer) - 1, 0);
 
+    ssize_t bytesRead = recv(clientFd, buffer, sizeof(buffer) - 1, 0);
     if (bytesRead < 0)
     {
         std::cerr << "● [ERROR] recv() failed for fd " << clientFd << std::endl;
-        return;
+        return ;
     }
     if (bytesRead == 0)
     {
         std::cout << " ● " << RED "[INFO] Client 👤 disconnected on fd " <<  RESET << clientFd << std::endl;
-        
-        // On passe le bon index ici
         this->disconnectClient(index); 
-        return;
+        return ;
     }
-    
-    // Reste de ton traitement de données ici...
+    buffer[bytesRead] = '\0';
+    std::string msg(buffer);
+    if (msg.empty())
+        return ;
+    // _clients[clientFd].appendToBuffer(msg);
+    // std::string bufferData = _clients[clientFd].getBuffer();
+    // size_t pos = 0;
+    // while ((pos = bufferData.find('\n')) != std::string::npos)
+    // {
+    //     std::string line = bufferData.substr(0, pos + 1);
+
+    //     std::cout << "Client " << clientFd
+    //             << " sent: " << line;
+
+    //     parse_message(line, _clients[clientFd], *this);
+
+    //     bufferData.erase(0, pos + 1);
+    // }
+    // _clients[clientFd].clearBuffer();
+
+    // if (!bufferData.empty())
+    // {
+    //     _clients[clientFd].appendToBuffer(bufferData);
+    // }
 }
 
 void Server::disconnectClient(size_t index)
