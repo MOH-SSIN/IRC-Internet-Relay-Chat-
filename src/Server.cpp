@@ -75,13 +75,16 @@ void Server::run()
             {
                 // Evenement POLLIN sur le serveur = NOUVEAU CLIENT QUI FRAPPE A LA PORTE
                 if (_fds[i].fd == _serverSocket)
-                {
                     acceptNewClient();
-                }
                 // Evenement POLLIN sur un client = LE CLIENT A ENVOYE UN MESSAGE (OU S'EST DECONNECTE)
                 else
                 {
+                    size_t old_size = _fds.size();
+
                     receiveData(i);
+
+                    if (_fds.size() < old_size)
+                        i--;
                 }
             }
         }
