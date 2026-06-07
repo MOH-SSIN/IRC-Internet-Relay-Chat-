@@ -61,11 +61,12 @@ void Server::run()
     // La boucle tourne a l'infini tant qu'on ne fait pas Ctrl+C (signal_flag passe à true)
     while (Server::signal_flag == false)
     {
-        // -1 signifie que poll() attend indéfiniment qu'un événement arrive (pas de timeout).
+        // (Bloquant, 0% CPU)
         int pollCount = poll(&_fds[0], _fds.size(), -1);
-        if (pollCount == -1 && Server::signal_flag == false)
+        if (pollCount < 0 && Server::signal_flag == false)
             throw std::runtime_error("poll() failed");
-
+        if (pollCount < 0)
+            continue;
         //On parcourt notre vecteur _fds pour voir qui a de l'activite
         for (size_t i = 0; i < _fds.size(); i++)
         {
