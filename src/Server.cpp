@@ -3,13 +3,16 @@
 #include "../includes/Utils.hpp"
 
 //////////
+
 bool Server::signal_flag = false;
 void Server::handle_signal(int signo)
 {
     (void)signo;
     Server::signal_flag = true;
 }
+
 //////////
+
 Server::Server() {}
 
 Server::~Server() {} 
@@ -19,7 +22,9 @@ Server::Server(int port, std::string password)
     this->_port = port;
     this->_password = password;
 }
+
 //////////
+
 void parse_message(const std::string &msg1, Client &client, Server &server)
 {
     (void)msg1;
