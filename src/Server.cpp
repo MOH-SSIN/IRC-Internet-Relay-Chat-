@@ -2,13 +2,14 @@
 #include "../includes/Client.hpp"
 #include "../includes/Utils.hpp"
 
+//////////
 bool Server::signal_flag = false;
 void Server::handle_signal(int signo)
 {
     (void)signo;
     Server::signal_flag = true;
 }
-
+//////////
 Server::Server() {}
 
 Server::~Server() {} 
@@ -18,113 +19,40 @@ Server::Server(int port, std::string password)
     this->_port = port;
     this->_password = password;
 }
-
-void Server::initServer()
+//////////
+void parse_message(const std::string &msg1, Client &client, Server &server)
 {
-    struct sockaddr_in addr;
-
-    //Creation de la socket
-    _serverSocket = socket(AF_INET, SOCK_STREAM, 0);
-    if (_serverSocket == -1)
-        throw std::runtime_error("Failed to create socket");
-    //Option pour redemarrer vite (REUSEADDR)
-    int enable = 1;
-    if (setsockopt(_serverSocket, SOL_SOCKET, SO_REUSEADDR, &enable, sizeof(enable)) == -1)
-        throw std::runtime_error("Failed to set socket options");
-    
-    //Mode NON-BLOQUANT (Exigence sujet)
-    if (fcntl(_serverSocket, F_SETFL, O_NONBLOCK) == -1)
-        throw std::runtime_error("Failed to set non-blocking mode");
-    
-    //Preparation de l'adresse et Bind
-    addr.sin_family = AF_INET;
-    addr.sin_addr.s_addr = INADDR_ANY; // Ecoute sur toutes les interfaces
-    addr.sin_port = htons(_port);      // Conversion en format reseau (Big Endian)
-    if (bind(_serverSocket, (struct sockaddr *)&addr, sizeof(addr)) == -1)
-        throw std::runtime_error("Failed to bind socket");
-    
-    //Listen
-    if (listen(_serverSocket, SOMAXCONN) == -1)
-        throw std::runtime_error("Failed to listen");
-
-    //Ajouter la socket au vecteur pollfd
-    struct pollfd serverPollFd;
-    serverPollFd.fd = _serverSocket;
-    serverPollFd.events = POLLIN;
-    serverPollFd.revents = 0;
-    _fds.push_back(serverPollFd);
+    (void)msg1;
+    (void)client;
+    (void)server;
 }
 
-void Server::run()
+std::map<int , Client> & Server::getAllClients()
 {
-    std::cout << YELLOW "➤ Server is running... Waiting for connections 🌐"  << RESET << std::endl;
+    return (_clients);
+}
 
-    // La boucle tourne a l'infini tant qu'on ne fait pas Ctrl+C (signal_flag passe à true)
-    while (Server::signal_flag == false)
+void Server::removeClient(int index)
+{
+    std::map<int, Client> &clients = this->getAllClients();
+    Client *client = NULL;
+    for(std::map<int, Client>::iterator it = clients.begin();
+        it != clients.end();
+        it++)
     {
-        // (Bloquant, 0% CPU)
-        int pollCount = poll(&_fds[0], _fds.size(), -1);
-        if (pollCount < 0 && Server::signal_flag == false)
-            throw std::runtime_error("poll() failed");
-        if (pollCount < 0)
-            continue;
-        //On parcourt notre vecteur _fds pour voir qui a de l'activite
-        for (size_t i = 0; i < _fds.size(); i++)
+        if (it->first == index)
         {
-            // On verifie si le Kernel a allume le bit POLLIN sur cette socket
-            if (_fds[i].revents & POLLIN)
-            {
-                // Evenement POLLIN sur le serveur = NOUVEAU CLIENT QUI FRAPPE A LA PORTE
-                if (_fds[i].fd == _serverSocket)
-                    acceptNewClient();
-                // Evenement POLLIN sur un client = LE CLIENT A ENVOYE UN MESSAGE (OU S'EST DECONNECTE)
-                else
-                {
-                    size_t old_size = _fds.size();
-
-                    receiveData(i);
-
-                    if (_fds.size() < old_size)
-                        i--;
-                }
-            }
+            client = &it->second;
+            clients.erase(it);
+            break ;
         }
     }
-    std::cout << std::endl << BLACK << "[INFO] Server shutting down..." << RESET << std::endl;
+    if (!client)
+		return ;
+    /*
+        attention : apres suppression dyal 'client' avec index 5ase mool channel i suprimer client man channel ok !!
+    */
 }
-
-void Server::acceptNewClient()
-{
-    struct sockaddr_in clientAddr;
-    socklen_t clientLen = sizeof(clientAddr);
-
-    // accept() cree une TOUTE NOUVELLE socket dediee a ce client precis
-    int clientSocket = accept(_serverSocket, (struct sockaddr *)&clientAddr, &clientLen);
-    if (clientSocket == -1)
-    {
-        std::cerr << "[ERROR] accept() failed" << std::endl;
-        return;
-    }
-    // 2. EXIGENCE DU SUJET : On rend immediatement cette nouvelle socket NON-BLOQUANTE
-    if (fcntl(clientSocket, F_SETFL, O_NONBLOCK) == -1)
-    {
-        close(clientSocket);
-        std::cerr << "[ERROR] fcntl() failed on client" << std::endl;
-        return;
-    }
-    std::string clientIp = inet_ntoa(clientAddr.sin_addr);
-    // 3. On prepare la structure pollfd pour ce nouveau client
-    struct pollfd clientPollFd;
-    clientPollFd.fd = clientSocket;
-    clientPollFd.events = POLLIN;
-    clientPollFd.revents = 0;
-    _fds.push_back(clientPollFd);
-
-    _clients[clientSocket] = Client(clientSocket, clientIp);
-
-    std::cout << " ● " << GREEN "[INFO] New Client 👤 connected from IP: "<< clientIp << " on fd " << clientSocket << RESET << std::endl;
-}
-
 
 void Server::disconnectClient(size_t index)
 {
@@ -139,6 +67,8 @@ void Server::disconnectClient(size_t index)
     // 3. Supprimer le client de tes containers (ex: std::map<int, Client>)
     _clients.erase(client_fd);
 }
+
+//////////
 
 void Server::receiveData(size_t index)
 {
@@ -184,36 +114,114 @@ void Server::receiveData(size_t index)
     }
 }
 
-void parse_message(const std::string &msg1, Client &client, Server &server)
+//////////
+
+void Server::acceptNewClient()
 {
-    (void)msg1;
-    (void)client;
-    (void)server;
+    struct sockaddr_in clientAddr;
+    socklen_t clientLen = sizeof(clientAddr);
+
+    // accept() cree une TOUTE NOUVELLE socket dediee a ce client precis
+    int clientSocket = accept(_serverSocket, (struct sockaddr *)&clientAddr, &clientLen);
+    if (clientSocket == -1)
+    {
+        std::cerr << "[ERROR] accept() failed" << std::endl;
+        return;
+    }
+    // 2. EXIGENCE DU SUJET : On rend immediatement cette nouvelle socket NON-BLOQUANTE
+    if (fcntl(clientSocket, F_SETFL, O_NONBLOCK) == -1)
+    {
+        close(clientSocket);
+        std::cerr << "[ERROR] fcntl() failed on client" << std::endl;
+        return;
+    }
+    std::string clientIp = inet_ntoa(clientAddr.sin_addr);
+    // 3. On prepare la structure pollfd pour ce nouveau client
+    struct pollfd clientPollFd;
+    clientPollFd.fd = clientSocket;
+    clientPollFd.events = POLLIN;
+    clientPollFd.revents = 0;
+    _fds.push_back(clientPollFd);
+
+    _clients[clientSocket] = Client(clientSocket, clientIp);
+
+    std::cout << " ● " << GREEN "[INFO] New Client 👤 connected from IP: "<< clientIp << " on fd " << clientSocket << RESET << std::endl;
 }
 
-void Server::removeClient(int index)
+//////////
+
+void Server::initServer()
 {
-    std::map<int, Client> &clients = this->getAllClients();
-    Client *client = NULL;
-    for(std::map<int, Client>::iterator it = clients.begin();
-        it != clients.end();
-        it++)
+    struct sockaddr_in addr;
+
+    //Creation de la socket
+    _serverSocket = socket(AF_INET, SOCK_STREAM, 0);
+    if (_serverSocket == -1)
+        throw std::runtime_error("Failed to create socket");
+    //Option pour redemarrer vite (REUSEADDR)
+    int enable = 1;
+    if (setsockopt(_serverSocket, SOL_SOCKET, SO_REUSEADDR, &enable, sizeof(enable)) == -1)
+        throw std::runtime_error("Failed to set socket options");
+    
+    //Mode NON-BLOQUANT (Exigence sujet)
+    if (fcntl(_serverSocket, F_SETFL, O_NONBLOCK) == -1)
+        throw std::runtime_error("Failed to set non-blocking mode");
+    
+    //Preparation de l'adresse et Bind
+    addr.sin_family = AF_INET;
+    addr.sin_addr.s_addr = INADDR_ANY; // Ecoute sur toutes les interfaces
+    addr.sin_port = htons(_port);      // Conversion en format reseau (Big Endian)
+    if (bind(_serverSocket, (struct sockaddr *)&addr, sizeof(addr)) == -1)
+        throw std::runtime_error("Failed to bind socket");
+    
+    //Listen
+    if (listen(_serverSocket, SOMAXCONN) == -1)
+        throw std::runtime_error("Failed to listen");
+
+    //Ajouter la socket au vecteur pollfd
+    struct pollfd serverPollFd;
+    serverPollFd.fd = _serverSocket;
+    serverPollFd.events = POLLIN;
+    serverPollFd.revents = 0;
+    _fds.push_back(serverPollFd);
+}
+
+//////////
+
+void Server::run()
+{
+    std::cout << YELLOW "➤ Server is running... Waiting for connections 🌐"  << RESET << std::endl;
+
+    // La boucle tourne a l'infini tant qu'on ne fait pas Ctrl+C (signal_flag passe à true)
+    while (Server::signal_flag == false)
     {
-        if (it->first == index)
+        // (Bloquant, 0% CPU)
+        int pollCount = poll(&_fds[0], _fds.size(), -1);
+        if (pollCount < 0 && Server::signal_flag == false)
+            throw std::runtime_error("poll() failed");
+        if (pollCount < 0)
+            continue;
+        //On parcourt notre vecteur _fds pour voir qui a de l'activite
+        for (size_t i = 0; i < _fds.size(); i++)
         {
-            client = &it->second;
-            clients.erase(it);
-            break ;
+            // On verifie si le Kernel a allume le bit POLLIN sur cette socket
+            if (_fds[i].revents & POLLIN)
+            {
+                // Evenement POLLIN sur le serveur = NOUVEAU CLIENT QUI FRAPPE A LA PORTE
+                if (_fds[i].fd == _serverSocket)
+                    acceptNewClient();
+                // Evenement POLLIN sur un client = LE CLIENT A ENVOYE UN MESSAGE (OU S'EST DECONNECTE)
+                else
+                {
+                    size_t old_size = _fds.size();
+
+                    receiveData(i);
+
+                    if (_fds.size() < old_size)
+                        i--;
+                }
+            }
         }
     }
-    if (!client)
-		return ;
-    /*
-        attention : apres suppression dyal 'client' avec index 5ase mool channel i suprimer client man channel ok !!
-    */
-}
-
-std::map<int , Client> & Server::getAllClients()
-{
-    return (_clients);
+    std::cout << std::endl << BLACK << "[INFO] Server shutting down..." << RESET << std::endl;
 }
