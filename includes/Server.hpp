@@ -23,18 +23,21 @@ class Server
         static void handle_signal(int signo);
         static bool signal_flag;
 
-        // Étape 1 : Créer la socket, bind et listen
         void    initServer();
-        // Étape 2 : La boucle principale (poll)
+
         void    run();
-        // Étape 3 : Accepter un nouveau client
+
         void    acceptNewClient();
-        // Étape 4 : Lire les données d'un client existant
+
         void    receiveData(size_t clientFd);
         // Étape 5 : Nettoyage
         void    closeConnection(int fd);
 
         void disconnectClient(size_t index);
+        void removeClient(int index);
+
+        std::map<int , Client> &getAllClients();
+
 };
 void parse_message(const std::string &msg1, Client &client, Server &server);
 

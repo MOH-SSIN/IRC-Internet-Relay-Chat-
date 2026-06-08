@@ -154,7 +154,8 @@ void Server::receiveData(size_t index)
     if (bytesRead == 0)
     {
         std::cout << " ● " << RED "[INFO] Client 👤 disconnected on fd " <<  RESET << clientFd << std::endl;
-        this->disconnectClient(index); 
+        this->removeClient(index);
+        this->disconnectClient(index);
         return ;
     }
     buffer[bytesRead] = '\0';
@@ -188,4 +189,29 @@ void parse_message(const std::string &msg1, Client &client, Server &server)
     (void)msg1;
     (void)client;
     (void)server;
+}
+
+void Server::removeClient(int index)
+{
+    std::map<int, Client> &clients = this->getAllClients();
+    Client *client = NULL;
+    for(std::map<int, Client>::iterator it = clients.begin();
+        it != clients.end();
+        it++)
+    {
+        if (it->first == index)
+        {
+            client = &it->second;
+            clients.erase(it);
+            break ;
+        }
+    }
+    /*
+        attention : apres suppression dyal 'client' avec index 5ase mool channel i suprimer client man channel ok !!
+    */
+}
+
+std::map<int , Client> & Server::getAllClients()
+{
+    return (_clients);
 }
