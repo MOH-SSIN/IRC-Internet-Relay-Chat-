@@ -38,6 +38,7 @@ class Client
         
         void               appendToBuffer(const std::string& str);
         void               clearBuffer();
+        void               envoyerMessage(const std::string &message);
 
         /////////////
         void               setNickname(const std::string &nick);

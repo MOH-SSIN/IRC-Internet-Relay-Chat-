@@ -24,9 +24,19 @@ Server::Server(int port, std::string password)
     this->_password = password;
 }
 
+//////////
+
 std::map<int , Client> & Server::getAllClients()
 {
     return (_clients);
+}
+
+void Client::envoyerMessage(const std::string &message)
+{
+	if (send(this->_fd, message.c_str(), message.size(), 0) < 0)
+	{
+		std::cerr << "Error sending message" << this->_fd << std::endl;
+	}
 }
 
 void Server::removeClient(int index)
