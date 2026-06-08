@@ -25,9 +25,9 @@ Server::Server(int port, std::string password)
 
 //////////
 
-void parse_message(const std::string &msg1, Client &client, Server &server)
+void parse_message(const std::string &msg_line, Client &client, Server &server)
 {
-    (void)msg1;
+    (void)msg_line;
     (void)client;
     (void)server;
 }
