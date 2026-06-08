@@ -28,14 +28,15 @@ class Message;
 #define CYAN    "\033[36m"
 #define WHITE   "\033[37m"
 
-bool parseArguments(int argc, char **argv);
-void parse_message(const std::string &msg_line, Client &client, Server &server);
+bool    parseArguments(int argc, char **argv);
+void    parse_message(const std::string &msg_line, Client &client, Server &server);
 
-void handle_join_request(Server &server, Client &client, Message &msg);
-void handle_invite_request(Server &server, Client &client, Message &msg);
-void handle_topic_request(Server &server, Client &client, Message &msg);
-void handle_privmsg_request(Server &server, Client &client, Message &msg);
-void handle_mode_request(Server &server, Client &client, Message &msg);
-void handle_kick_request(Server &server, Client &client, Message &msg);
+int     handle_authentication(Client &client, Message msg, Server& server);
+void    handle_join_request(Server &server, Client &client, Message &msg);
+void    handle_invite_request(Server &server, Client &client, Message &msg);
+void    handle_topic_request(Server &server, Client &client, Message &msg);
+void    handle_privmsg_request(Server &server, Client &client, Message &msg);
+void    handle_mode_request(Server &server, Client &client, Message &msg);
+void    handle_kick_request(Server &server, Client &client, Message &msg);
 
 #endif

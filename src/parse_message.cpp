@@ -3,13 +3,6 @@
 #include "../includes/Message.hpp"
 #include "../includes/Utils.hpp"
 
-int handle_authentication(Client &client, Message msg, Server& server)
-{
-    (void)client;
-    (void)msg;
-    (void)server;
-    return (0);
-}
 //
 std::string cleanAndToUpper(const std::string& str)
 {
