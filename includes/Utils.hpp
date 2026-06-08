@@ -12,6 +12,7 @@
 #include <cstdlib> //strtol
 #include <unistd.h> //close
 #include <map>
+#include <arpa/inet.h> // inet_ntoa
 
 
 #define RESET   "\033[0m"

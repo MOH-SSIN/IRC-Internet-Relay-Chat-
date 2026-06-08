@@ -8,18 +8,19 @@ class Client
     private :
         /////////////
         int         _fd;
+        std::string _ip;
+        std::string _host;
         std::string _buffer;
 
     public :
         /////////////
         Client();
-        Client(int fd);
+        Client(int fd, const std::string &ip);
         ~Client();
 
         /////////////
 
         int                getSocket() const;
-        int                setSocket() const;
         
         std::string        getBuffer() const;
         void               appendToBuffer(const std::string& str);

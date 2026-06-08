@@ -112,7 +112,7 @@ void Server::acceptNewClient()
         std::cerr << "[ERROR] fcntl() failed on client" << std::endl;
         return;
     }
-
+    std::string clientIp = inet_ntoa(clientAddr.sin_addr);
     // 3. On prepare la structure pollfd pour ce nouveau client
     struct pollfd clientPollFd;
     clientPollFd.fd = clientSocket;
@@ -120,9 +120,9 @@ void Server::acceptNewClient()
     clientPollFd.revents = 0;
     _fds.push_back(clientPollFd);
 
-    _clients[clientSocket] = Client(clientSocket);
+    _clients[clientSocket] = Client(clientSocket, clientIp);
 
-    std::cout << " ● " << GREEN "[INFO] New lient 👤 connected on fd " << clientSocket << RESET << std::endl;
+    std::cout << " ● " << GREEN "[INFO] New Client 👤 connected from IP: "<< clientIp << " on fd " << clientSocket << RESET << std::endl;
 }
 
 

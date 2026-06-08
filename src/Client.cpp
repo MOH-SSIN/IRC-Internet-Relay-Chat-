@@ -3,12 +3,13 @@
 /////////////
 Client::Client() : _fd(-1), _buffer("") {}
 
-Client::Client(int fd) : _fd(fd), _buffer("") {}
+Client::Client(int fd, const std::string &ip) : _fd(fd), _ip(ip), _host(ip), _buffer("") {}
 
 Client::~Client() {}
 
 /////////////
-int Client::getSocket() const {
+int Client::getSocket() const
+{
     return _fd;
 }
 
