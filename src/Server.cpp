@@ -95,12 +95,9 @@ void Server::receiveData(size_t index)
     while ((pos = bufferData.find('\n')) != std::string::npos)
     {
         std::string line = bufferData.substr(0, pos + 1);
-
         std::cout << "   ✶ Client " << clientFd
                 << " sent: " << line;
-
         parse_message(line, _clients[clientFd], *this);
-
         bufferData.erase(0, pos + 1);
     }
     _clients[clientFd].clearBuffer();
