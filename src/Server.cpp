@@ -1,6 +1,7 @@
 #include "../includes/Server.hpp"
 #include "../includes/Client.hpp"
 #include "../includes/Utils.hpp"
+#include "../includes/Message.hpp"
 
 //////////
 
@@ -21,15 +22,6 @@ Server::Server(int port, std::string password)
 {
     this->_port = port;
     this->_password = password;
-}
-
-//////////
-
-void parse_message(const std::string &msg_line, Client &client, Server &server)
-{
-    (void)msg_line;
-    (void)client;
-    (void)server;
 }
 
 std::map<int , Client> & Server::getAllClients()
@@ -219,9 +211,7 @@ void Server::run()
                 else
                 {
                     size_t old_size = _fds.size();
-
                     receiveData(i);
-
                     if (_fds.size() < old_size)
                         i--;
                 }

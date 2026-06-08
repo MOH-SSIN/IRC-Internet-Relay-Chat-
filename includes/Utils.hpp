@@ -13,7 +13,9 @@
 #include <unistd.h> //close
 #include <map>
 #include <arpa/inet.h> // inet_ntoa
-
+#include <sstream>
+class Server;
+class Client;
 
 #define RESET   "\033[0m"
 #define BLACK   "\033[30m"
@@ -26,5 +28,6 @@
 #define WHITE   "\033[37m"
 
 bool parseArguments(int argc, char **argv);
+void parse_message(const std::string &msg_line, Client &client, Server &server);
 
 #endif

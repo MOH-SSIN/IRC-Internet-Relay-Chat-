@@ -3,10 +3,10 @@ NAME = ircserv
 CPP = c++
 CPPFLAGS = -Wall -Wextra -Werror -std=c++98
 
-SRCS = ./src/main.cpp ./src/Utils_1.cpp ./src/Server.cpp ./src/Client.cpp
+SRCS = ./src/main.cpp ./src/Utils_1.cpp ./src/Server.cpp ./src/Client.cpp ./src/Authentication.cpp 
 OBJS = $(SRCS:.cpp=.o)
 
-HEADERS = ./includes/Utils.hpp ./includes/Server.hpp ./includes/Client.hpp
+HEADERS = ./includes/Utils.hpp ./includes/Server.hpp ./includes/Client.hpp  Message.hpp 
 
 # Colors (IMPORTANT: printf-safe)
 GREEN  = \033[92;5;118m

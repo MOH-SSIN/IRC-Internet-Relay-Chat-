@@ -39,6 +39,6 @@ class Server
         std::map<int , Client> &getAllClients();
 
 };
-void parse_message(const std::string &msg_line, Client &client, Server &server);
+// void parse_message(const std::string &msg_line, Client &client, Server &server);
 
 #endif
