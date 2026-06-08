@@ -49,21 +49,21 @@ void parse_message(const std::string &msg_line, Client &client, Server &server)
         return;
     }
 
-    // if (msg.command == "JOIN")
-    //     handle_join(server, client, msg);
-    // else if (msg.command == "INVITE")
-    //     handle_invite(server, client, msg);
-    // else if (msg.command == "TOPIC")
-    //     handle_topic(server, client, msg);
-    // else if (msg.command == "PRIVMSG")
-    //     handle_privmsg(server, client, msg);
-    // else if (msg.command == "MODE")
-    //     handle_mode(server, client, msg);
-    // else if (msg.command == "KICK")
-    //     handle_kick(server, client, msg);
-    // else {
-    //     // Si la commande n'existe pas dans ton code
-    //     // client.sendMessage(ERR_UNKNOWNCOMMAND(msg.command));
-    // }
+    if (msg.command == "JOIN")
+        handle_join_request(server, client, msg);
+    else if (msg.command == "INVITE")
+        handle_invite_request(server, client, msg);
+    else if (msg.command == "TOPIC")
+        handle_topic_request(server, client, msg);
+    else if (msg.command == "PRIVMSG")
+        handle_privmsg_request(server, client, msg);
+    else if (msg.command == "MODE")
+        handle_mode_request(server, client, msg);
+    else if (msg.command == "KICK")
+        handle_kick_request(server, client, msg);
+    else{
+        //Si la commande n'existe pas dans ton code
+        // client.sendMessage(ERR_UNKNOWNCOMMAND(msg.command));
+    }
 
 }

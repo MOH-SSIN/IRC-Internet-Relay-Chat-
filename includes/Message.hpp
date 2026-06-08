@@ -4,12 +4,13 @@
 #include <string>
 #include <vector>
 
-struct Message {
-    std::string              msg_origin;
-    std::string              command;
-    std::vector<std::string> args;
-
-    Message() : msg_origin(""), command("") {}
+class Message
+{
+    public :
+        std::string              msg_origin;
+        std::string              command;
+        std::vector<std::string> args;
+        Message() : msg_origin(""), command("") {}
 };
 
 #endif

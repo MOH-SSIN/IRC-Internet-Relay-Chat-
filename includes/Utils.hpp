@@ -16,6 +16,7 @@
 #include <sstream>
 class Server;
 class Client;
+class Message;
 
 #define RESET   "\033[0m"
 #define BLACK   "\033[30m"
@@ -29,5 +30,12 @@ class Client;
 
 bool parseArguments(int argc, char **argv);
 void parse_message(const std::string &msg_line, Client &client, Server &server);
+
+void handle_join_request(Server &server, Client &client, Message &msg);
+void handle_invite_request(Server &server, Client &client, Message &msg);
+void handle_topic_request(Server &server, Client &client, Message &msg);
+void handle_privmsg_request(Server &server, Client &client, Message &msg);
+void handle_mode_request(Server &server, Client &client, Message &msg);
+void handle_kick_request(Server &server, Client &client, Message &msg);
 
 #endif
