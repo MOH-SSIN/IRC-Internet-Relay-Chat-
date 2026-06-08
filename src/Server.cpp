@@ -206,6 +206,8 @@ void Server::removeClient(int index)
             break ;
         }
     }
+    if (!client)
+		return ;
     /*
         attention : apres suppression dyal 'client' avec index 5ase mool channel i suprimer client man channel ok !!
     */
