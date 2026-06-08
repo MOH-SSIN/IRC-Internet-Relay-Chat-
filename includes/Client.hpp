@@ -39,7 +39,7 @@ class Client
         void               appendToBuffer(const std::string& str);
         void               clearBuffer();
 
-        //
+        /////////////
         void               setNickname(const std::string &nick);
         std::string        getNickname() const;
 
@@ -49,7 +49,7 @@ class Client
         void               setRealname(const std::string &real);
         std::string        getRealname() const;
 
-        //
+        /////////////
         void               setHasGivenPassword(bool value);
         bool               hasGivenPassword() const;
 
