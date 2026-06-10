@@ -17,6 +17,8 @@ class Client
         std::string         _nickname;
         std::string         _username;
         std::string         _realname;
+        std::string         _hostname;
+        std::string         _servername;
 
         bool                _hasGivenPassword;
         bool                _hasGivenNickname;
@@ -49,6 +51,15 @@ class Client
 
         void               setRealname(const std::string &real);
         std::string        getRealname() const;
+
+        void setRealName(const std::string& realname);
+        std::string getRealName() const;
+
+        void setHostName(const std::string& hostname);
+        std::string getHostName() const;
+
+        void setServerName(const std::string& servername);
+        std::string getServerName() const;
 
         /////////////
         void               setHasGivenPassword(bool value);

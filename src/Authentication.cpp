@@ -25,23 +25,112 @@ void verify_password(const std::string password, Message msg, Client &client)
     }
 }
 
+bool NickNameValide(const Message & msg)
+{
+    if (msg.args.size() < 1 || msg.args[0].empty())
+        return false;
+
+    const std::string& nick = msg.args[0];
+    char first = nick[0];
+
+    // premier caractère
+    if (!std::isalpha(first) &&
+        first != '[' && first != ']' &&
+        first != '\\' && first != '`' &&
+        first != '^' && first != '{' &&
+        first != '}')
+        return false;
+
+    // reste du nickname
+    for (size_t i = 1; i < nick.length(); i++)
+    {
+        char c = nick[i];
+
+        if (std::isalnum(c))
+            continue;
+
+        if (c == '-' || c == '[' || c == ']' || c == '\\' ||
+            c == '`' || c == '^' || c == '{' || c == '}')
+            continue;
+
+        return false;
+    }
+
+    return true;
+}
+
+bool check_Dupplicated(Message msg, std::map<int, Client>& clients)
+{
+    std::map<int, Client>::iterator it = clients.begin();
+    while (it != clients.end())
+    {
+        if (it->second.getNickname() == msg.args[0] && it->second.isAuthenticated())
+        {
+            return true;
+        }
+        ++it;
+    }
+    return false;
+}
+
 void verify_names (Client& c, Message msg, std::map<int, Client>& allClients)
 {
-    (void)allClients;
-    (void)c;
-    (void)msg;
-    if (msg.command == "USER")
+    // (void)allClients;
+    // (void)c;
+    // (void)msg;
+    if (msg.command == "NICK")
     {
-
+        if (msg.args.size() < 1 || msg.args[0].empty())
+        {
+            c.envoyerMessage(ERR_NONICKNAMEGIVEN("*"));
+            return ;
+        }
+        if (!NickNameValide(msg))
+        {
+            c.envoyerMessage(ERR_ERRONEUSNICKNAME(msg.args[0]));
+            return ;
+        }
+        if (check_Dupplicated(msg, allClients))
+        {
+            c.envoyerMessage(ERR_NICKNAMEINUSE(msg.args[0]));
+            return ;
+        }
+        c.setNickname(msg.args[0]);
+        c._hasGivenNickname = true;
     }
     else if (msg.command == "USER")
     {
         if (c._hasGivenUsername)
         {
             c.envoyerMessage(ERR_ALREADYREGISTRED(c.getNickname()));
-            return;
+            return ;
         }
-        
+        if (msg.args.size() < 4)
+        {
+            c.envoyerMessage(ERR_NEEDMOREPARAMS("*", msg.command));
+            // c.envoyerMessage(ERR_NEEDMOREPARAMS(c.getNickname() ,msg.command));
+            return ;
+        }
+        c.setUsername(msg.args[0]);
+        c.setHostName(msg.args[1]);
+        c.setServerName(msg.args[2]);
+
+        // Extraction propre du REALNAME (qui commence par un ':' et peut contenir des espaces)
+        std::string realname;
+        if (msg.args[3][0] == ':')
+        {
+            realname = msg.args[3].substr(1);
+            for (size_t j = 4; j < msg.args.size(); j++)//j=4 ou 5 ici!!
+            {
+                realname += " " + msg.args[j];
+            }
+        }
+        else
+        {
+            realname = msg.args[3];
+        }
+        c.setRealname(realname);
+        c._hasGivenUsername = true;
     }
 }
 
@@ -77,8 +166,8 @@ int handle_authentication(Client &client, Message msg, Server& server)
             verify_names(client, msg, server.getAllClients());
         }
     }
-    if (!client.isAuthenticated() && client._hasGivenPassword &&
-        client._hasGivenNickname && client._hasGivenUsername)
+    if (!client.isAuthenticated() && client.hasGivenPassword() &&
+        client.hasGivenNickname() && client.hasGivenUsername())
     {
         client.setIsAuthenticated(true);
         std::string message = RPL_WELCOME(client.getNickname(), " :Welcome to the 1337 Internet Relay Chat Network ");

@@ -12,6 +12,9 @@
 #define ERR_PASSWDMISMATCH(target)          IRC_SERVER_PREFIX + "464 " + target + " :Password incorrect " + IRC_LINE_END
 #define ERR_NEEDMOREPARAMS(target, command) IRC_SERVER_PREFIX + "461 " + target + " " + command + " :Not enough parameters " + IRC_LINE_END
 #define ERR_ALREADYREGISTRED(target)        IRC_SERVER_PREFIX + "462 " + target + " :You may not reregister " + IRC_LINE_END
+#define ERR_NONICKNAMEGIVEN(target)         IRC_SERVER_PREFIX + "431 " + target + " :No nickname given" + IRC_LINE_END
+#define ERR_ERRONEUSNICKNAME(target)        IRC_SERVER_PREFIX + "432 " + target + " :Erroneous nickname " + IRC_LINE_END
+#define ERR_NICKNAMEINUSE(target)           IRC_SERVER_PREFIX + "433 " + target + " :Nickname is already in use " + IRC_LINE_END
 
 //Replays :
 #define RPL_WELCOME(target, msg)            IRC_SERVER_PREFIX + "001 " + target + " :" + msg + IRC_LINE_END

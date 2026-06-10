@@ -52,3 +52,12 @@ bool Client::hasGivenUsername() const { return _hasGivenUsername; }
 
 void Client::setIsAuthenticated(bool value) { _isAuthenticated = value; }
 bool Client::isAuthenticated() const { return _isAuthenticated; }
+
+void Client::setRealName(const std::string& realname) { _realname = realname; }
+std::string Client::getRealName() const { return _realname; }
+
+void Client::setHostName(const std::string& hostname) { _hostname = hostname; }
+std::string Client::getHostName() const { return _hostname; }
+
+void Client::setServerName(const std::string& servername) { _servername = servername; }
+std::string Client::getServerName() const { return _servername; }
