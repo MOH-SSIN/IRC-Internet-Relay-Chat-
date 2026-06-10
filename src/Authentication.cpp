@@ -134,6 +134,44 @@ void verify_names (Client& c, Message msg, std::map<int, Client>& allClients)
     }
 }
 
+void UpdateNickname(Client &client, Server &server, Message msg, std::map<int, Client>& clients)
+{
+    // 1. Verifier si l'argument du nickname est present
+    if (msg.args.empty() || msg.args[0].empty())
+    {
+        client.envoyerMessage(ERR_NONICKNAMEGIVEN(client.getNickname()));
+        return;
+    }
+
+    // 2. V3rifier si le nouveau nickname respecte la syntaxe RFC
+    if (!NickNameValide(msg))
+    {
+        client.envoyerMessage(ERR_ERRONEUSNICKNAME(msg.args[0]));
+        return;
+    }
+
+    // 3. Vérifier si le nickname est déjà utilisé par un autre client connecté
+    if (check_Dupplicated(msg, clients))
+    {
+        client.envoyerMessage(ERR_NICKNAMEINUSE(msg.args[0]));
+        return;
+    }
+
+    // 4. Sauvegarder l'ancien pseudo et appliquer le nouveau
+    std::string oldNickname = client.getNickname();
+    client.setNickname(msg.args[0]);
+    
+    // 5. Notifier le client lui-même que son changement est accepté
+    // C'est ce message exact qui fait changer le nom dans l'interface de LimeChat !
+    std::string confirm = ":" + oldNickname + " NICK " + client.getNickname() + "\r\n";
+    client.envoyerMessage(confirm);
+
+    (void)server;
+    // 6. Notifier tous les autres usagers qui partagent un Channel avec lui
+    // prodcastNickUpdated(server, client, oldNickname);
+}
+
+
 int handle_authentication(Client &client, Message msg, Server& server)
 {
     if (client.isAuthenticated() == true)
@@ -145,7 +183,7 @@ int handle_authentication(Client &client, Message msg, Server& server)
         }
         else if (msg.command == "NICK")
         {
-            // UpdateNickname(client, server, msg, server.getAllClients());
+            UpdateNickname(client, server, msg, server.getAllClients());
             return 1;
         }
         return 0; // Passe le relais aux autres commandes de parse_message (JOIN, PRIVMSG...)
@@ -175,3 +213,14 @@ int handle_authentication(Client &client, Message msg, Server& server)
     }
     return (1);
 }
+
+/* 
+
+    - je dois comprendre pourquoi on vifier le nick dans le USER block
+    - regarder les message de Lime chat une fois on enter une nom de nick deja exist !! il afchier deux afichage !! mais netcat
+    il afficher selment une message `:Nickname is already in use ` mais LimeChat il afficher 
+    21:39 <1337_mohcine> Error(433): Nickname is already in use
+    21:39 <1337_mohcine> Error(432): Erroneous nickname
+    pourquoi pas une seule message !! comme netcat .
+
+ */
