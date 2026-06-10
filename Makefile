@@ -9,7 +9,8 @@ SRCS =	./src/main.cpp ./src/Utils_1.cpp ./src/Server.cpp ./src/Client.cpp ./src/
 
 OBJS = $(SRCS:.cpp=.o)
 
-HEADERS = ./includes/Utils.hpp ./includes/Server.hpp ./includes/Client.hpp  ./includes/Message.hpp 
+HEADERS = ./includes/Utils.hpp ./includes/Server.hpp ./includes/Client.hpp  ./includes/Message.hpp \
+		  ./includes/IrcReply.hpp	
 
 # Colors (IMPORTANT: printf-safe)
 GREEN  = \033[92;5;118m

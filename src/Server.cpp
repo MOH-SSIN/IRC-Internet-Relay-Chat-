@@ -24,6 +24,21 @@ Server::Server(int port, std::string password)
     this->_password = password;
 }
 
+int Server::getPort() const
+{
+    return _port;
+}
+
+const std::string& Server::getPassword() const
+{
+    return _password;
+}
+
+int Server::getServerSocket() const
+{
+    return _serverSocket;
+}
+
 //////////
 
 std::map<int , Client> & Server::getAllClients()

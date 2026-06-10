@@ -1,0 +1,21 @@
+#ifndef IRCREPLY_HPP
+#define IRCREPLY_HPP
+
+#define IRC_SERVER_PREFIX std::string(":IRCServer ")
+#define IRC_LINE_END "\r\n"
+
+// Le format IRC correct => :prefix CODE target :message
+
+//Errors :
+#define ERR_NOTREGISTERED(target, msg)      IRC_SERVER_PREFIX + "451 " + target + " :" + msg + IRC_LINE_END
+#define ERR_UNKNOWNCOMMAND(target, cmd)     IRC_SERVER_PREFIX + "421 " + target + " " + cmd + " :Unknown command " + IRC_LINE_END
+#define ERR_PASSWDMISMATCH(target)          IRC_SERVER_PREFIX + "464 " + target + " :Password incorrect " + IRC_LINE_END
+#define ERR_NEEDMOREPARAMS(target, command) IRC_SERVER_PREFIX + "461 " + target + " " + command + " :Not enough parameters " + IRC_LINE_END
+#define ERR_ALREADYREGISTRED(target)        IRC_SERVER_PREFIX + "462 " + target + " :You may not reregister " + IRC_LINE_END
+
+//Replays :
+#define RPL_WELCOME(target, msg)            IRC_SERVER_PREFIX + "001 " + target + " :" + msg + IRC_LINE_END
+
+
+
+#endif

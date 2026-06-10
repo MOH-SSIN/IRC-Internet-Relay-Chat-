@@ -36,6 +36,10 @@ class Server
 
         std::map<int , Client> &    getAllClients();
 
+        int getPort() const;
+        const std::string& getPassword() const;
+        int getServerSocket() const;
+
 };
 
 #endif
