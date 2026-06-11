@@ -98,6 +98,7 @@ void verify_names (Client& c, Message msg, std::map<int, Client>& allClients)
         c.setNickname(msg.args[0]);
         c._hasGivenNickname = true;
     }
+    //USER <username> <hostname> <servername> :<realname>
     else if (msg.command == "USER")
     {
         if (c._hasGivenUsername)
@@ -108,13 +109,11 @@ void verify_names (Client& c, Message msg, std::map<int, Client>& allClients)
         if (msg.args.size() < 4)
         {
             c.envoyerMessage(ERR_NEEDMOREPARAMS("*", msg.command));
-            // c.envoyerMessage(ERR_NEEDMOREPARAMS(c.getNickname() ,msg.command));
             return ;
         }
         c.setUsername(msg.args[0]);
         c.setHostName(msg.args[1]);
         c.setServerName(msg.args[2]);
-
         // Extraction propre du REALNAME (qui commence par un ':' et peut contenir des espaces)
         std::string realname;
         if (msg.args[3][0] == ':')
@@ -136,33 +135,25 @@ void verify_names (Client& c, Message msg, std::map<int, Client>& allClients)
 
 void UpdateNickname(Client &client, Server &server, Message msg, std::map<int, Client>& clients)
 {
-    // 1. Verifier si l'argument du nickname est present
     if (msg.args.empty() || msg.args[0].empty())
     {
         client.envoyerMessage(ERR_NONICKNAMEGIVEN(client.getNickname()));
         return;
     }
-
-    // 2. V3rifier si le nouveau nickname respecte la syntaxe RFC
+    //Verifier si le nouveau nickname respecte la syntaxe RFC
     if (!NickNameValide(msg))
     {
         client.envoyerMessage(ERR_ERRONEUSNICKNAME(msg.args[0]));
         return;
     }
-
-    // 3. Vérifier si le nickname est déjà utilisé par un autre client connecté
     if (check_Dupplicated(msg, clients))
     {
         client.envoyerMessage(ERR_NICKNAMEINUSE(msg.args[0]));
         return;
     }
-
-    // 4. Sauvegarder l'ancien pseudo et appliquer le nouveau
     std::string oldNickname = client.getNickname();
     client.setNickname(msg.args[0]);
-    
-    // 5. Notifier le client lui-même que son changement est accepté
-    // C'est ce message exact qui fait changer le nom dans l'interface de LimeChat !
+    // C'est ce message exact qui fait changer le nom dans l'interface de LimeChat ok
     std::string confirm = ":" + oldNickname + " NICK " + client.getNickname() + "\r\n";
     client.envoyerMessage(confirm);
 
