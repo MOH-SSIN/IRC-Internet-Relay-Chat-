@@ -52,3 +52,6 @@ void Channel::broadcast(const std::string &message, int senderFd) {
         }
     }
 }
+
+//je doi faire channel pour prowdacst de chngemnt de nick
+//je dois faire une boucle dans le whois.cpp pour channels
