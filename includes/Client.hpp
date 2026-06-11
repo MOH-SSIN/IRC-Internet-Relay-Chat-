@@ -33,24 +33,24 @@ class Client
 
         /////////////
 
-        int                getSocket() const;
-        std::string        getIp() const;
-        std::string        getHost() const;
-        std::string        getBuffer() const;
+        int                 getSocket() const;
+        std::string         getIp() const;
+        std::string         getHost() const;
+        std::string         getBuffer() const;
         
-        void               appendToBuffer(const std::string& str);
-        void               clearBuffer();
-        void               envoyerMessage(const std::string &message);
+        void                appendToBuffer(const std::string& str);
+        void                clearBuffer();
+        void                envoyerMessage(const std::string &message);
 
         /////////////
-        void               setNickname(const std::string &nick);
-        std::string        getNickname() const;
+        void                setNickname(const std::string &nick);
+        std::string         getNickname() const;
 
-        void               setUsername(const std::string &user);
-        std::string        getUsername() const;
+        void                setUsername(const std::string &user);
+        std::string         getUsername() const;
 
-        void               setRealname(const std::string &real);
-        std::string        getRealname() const;
+        void                setRealname(const std::string &real);
+        std::string         getRealname() const;
 
         void                setHostName(const std::string& hostname);
         std::string         getHostName() const;
@@ -59,19 +59,19 @@ class Client
         std::string         getServerName() const;
 
         /////////////
-        void               setHasGivenPassword(bool value);
-        bool               hasGivenPassword() const;
+        void                setHasGivenPassword(bool value);
+        bool                hasGivenPassword() const;
 
-        void               setHasGivenNickname(bool value);
-        bool               hasGivenNickname() const;
+        void                setHasGivenNickname(bool value);
+        bool                hasGivenNickname() const;
 
-        void               setHasGivenUsername(bool value);
-        bool               hasGivenUsername() const;
+        void                setHasGivenUsername(bool value);
+        bool                hasGivenUsername() const;
 
-        void               setIsAuthenticated(bool value);
-        bool               isAuthenticated() const;
+        void                setIsAuthenticated(bool value);
+        bool                isAuthenticated() const;
 
-        std::string ClientHostmask();//NICK!USERNAME@HOSTNAME.
+        std::string         ClientHostmask();//NICK!USERNAME@HOSTNAME.
 };
 
 
