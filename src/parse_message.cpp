@@ -55,6 +55,9 @@ void parse_message(const std::string &msg_line, Client &client, Server &server)
         handle_mode_request(server, client, msg);
     else if (msg.command == "KICK")
         handle_kick_request(server, client, msg);
+    //ajouter
+    else if (msg.command == "WHOIS")
+        handle_whois_request(server, client, msg);
     else
     {
         //Si la commande n'existe pas dans ton code

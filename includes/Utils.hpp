@@ -39,5 +39,6 @@ void    handle_topic_request(Server &server, Client &client, Message &msg);
 void    handle_privmsg_request(Server &server, Client &client, Message &msg);
 void    handle_mode_request(Server &server, Client &client, Message &msg);
 void    handle_kick_request(Server &server, Client &client, Message &msg);
+void    handle_whois_request(Server &server, Client &client, Message &msg);
 
 #endif

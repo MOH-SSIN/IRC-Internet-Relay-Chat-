@@ -42,6 +42,7 @@ class Server
 
         void printBanner(void);
 
+        Client* findClientByNickname(const std::string& nickname);
 };
 
 #endif

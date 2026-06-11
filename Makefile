@@ -5,7 +5,7 @@ CPPFLAGS = -Wall -Wextra -Werror -std=c++98
 
 SRCS =	./src/main.cpp ./src/Utils_1.cpp ./src/Server.cpp ./src/Client.cpp ./src/Authentication.cpp \
 		./src/Join.cpp ./src/Invite.cpp  ./src/Topic.cpp ./src/Privmsg.cpp \
-		./src/Mode.cpp ./src/Kick.cpp ./src/parse_message.cpp
+		./src/Mode.cpp ./src/Kick.cpp ./src/parse_message.cpp ./src/Whois.cpp 
 
 OBJS = $(SRCS:.cpp=.o)
 

@@ -239,6 +239,27 @@ void Server::printBanner(void)
     std::cout << RESET   << "\n";
 }
 
+Client* Server::findClientByNickname(const std::string& nickname)
+{
+    // On crée un itérateur pour parcourir toute la map des clients
+    std::map<int, Client>::iterator it;
+    
+    for (it = this->_clients.begin(); it != this->_clients.end(); ++it)
+    {
+        // it->first  est le socket (int)
+        // it->second est l'objet Client
+        if (it->second.getNickname() == nickname)
+        {
+            // On retourne l'adresse du client trouvé dans la map
+            return &(it->second);
+        }
+    }
+    
+    // Si la boucle se termine sans rien trouver, on retourne NULL
+    return NULL;
+}
+
+/////
 
 void Server::run()
 {

@@ -52,14 +52,11 @@ class Client
         void               setRealname(const std::string &real);
         std::string        getRealname() const;
 
-        void setRealName(const std::string& realname);
-        std::string getRealName() const;
+        void                setHostName(const std::string& hostname);
+        std::string         getHostName() const;
 
-        void setHostName(const std::string& hostname);
-        std::string getHostName() const;
-
-        void setServerName(const std::string& servername);
-        std::string getServerName() const;
+        void                setServerName(const std::string& servername);
+        std::string         getServerName() const;
 
         /////////////
         void               setHasGivenPassword(bool value);
@@ -73,6 +70,8 @@ class Client
 
         void               setIsAuthenticated(bool value);
         bool               isAuthenticated() const;
+
+        std::string ClientHostmask();//NICK!USERNAME@HOSTNAME.
 };
 
 
