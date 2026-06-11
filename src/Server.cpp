@@ -164,7 +164,7 @@ void Server::acceptNewClient()
 
     _clients[clientSocket] = Client(clientSocket, clientIp);
 
-    std::cout << " ● " << GREEN "[INFO] New Client 👤 connected from IP: "<< clientIp << " on fd " << clientSocket << RESET << std::endl;
+    std::cout << " ● " << YELLOW "[INFO] New Client 👤 connected from IP: "<< clientIp << " on fd " << clientSocket << RESET << std::endl;
 }
 
 //////////
@@ -207,9 +207,43 @@ void Server::initServer()
 
 //////////
 
+// Dans Server.cpp ou main.cpp
+void Server::printBanner(void)
+{
+    std::cout << BLUE;
+    std::cout << "  ════════════════════════════════════════════════\n";
+    std::cout << "\n";
+    std::cout << CYAN;
+    std::cout << "  ██████╗ ███████╗██████╗ ██╗   ██╗███████╗██████╗\n";
+    std::cout << "  ██╔════╝██╔════╝██╔══██╗██║   ██║██╔════╝██╔══██╗\n";
+    std::cout << "  ███████╗█████╗  ██████╔╝██║   ██║█████╗  ██████╔╝\n";
+    std::cout << "  ╚════██║██╔══╝  ██╔══██╗╚██╗ ██╔╝██╔══╝  ██╔══██╗\n";
+    std::cout << "  ███████║███████╗██║  ██║ ╚████╔╝ ███████╗██║  ██║\n";
+    std::cout << "  ╚══════╝╚══════╝╚═╝  ╚═╝  ╚═══╝  ╚══════╝╚═╝  ╚═╝\n";
+    std::cout << RESET;
+    std::cout << GRAY;
+    std::cout << "\n  · · · · · · · · · · · · · · · · · · · · · · · ·\n";
+    std::cout << GREEN;
+    std::cout << "       ⚡  High-Performance C++ IRC Server  ⚡\n";
+    std::cout << GRAY;
+    std::cout << "  · · · · · · · · · · · · · · · · · · · · · · · ·\n\n";
+    std::cout << GRAY  << "  Port      " << WHITE << this->_port   << "\n";
+    std::cout << GRAY  << "  Password  " << WHITE << "********"    << "\n";
+    std::cout << GRAY  << "  Mode      " << GREEN << "RUNNING"     << "\n";
+    std::cout << RESET   << "\n";
+    std::cout << BLUE  << "  ════════════════════════════════════════════════\n";
+    std::cout << GREEN << "  ✔  IRC Server started successfully!\n";
+    std::cout << BLUE  << "  ●  Waiting for clients...\n";
+    std::cout << GRAY  << "  Press Ctrl+C to stop\n";
+    std::cout << BLUE  << "  ════════════════════════════════════════════════\n";
+    std::cout << RESET   << "\n";
+}
+
+
 void Server::run()
 {
-    std::cout << YELLOW "➤ Server is running... Waiting for connections 🌐"  << RESET << std::endl;
+    // std::cout << YELLOW "➤ Server is running... Waiting for connections 🌐"  << RESET << std::endl;
+    this->printBanner();
 
     // La boucle tourne a l'infini tant qu'on ne fait pas Ctrl+C (signal_flag passe à true)
     while (Server::signal_flag == false)

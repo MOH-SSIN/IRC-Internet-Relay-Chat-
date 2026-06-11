@@ -27,6 +27,7 @@ class Message;
 #define MAGENTA "\033[35m"
 #define CYAN    "\033[36m"
 #define WHITE   "\033[37m"
+#define GRAY    "\033[0;90m"
 
 bool    parseArguments(int argc, char **argv);
 void    parse_message(const std::string &msg_line, Client &client, Server &server);

@@ -40,6 +40,8 @@ class Server
         const std::string& getPassword() const;
         int getServerSocket() const;
 
+        void printBanner(void);
+
 };
 
 #endif
