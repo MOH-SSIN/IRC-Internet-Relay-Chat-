@@ -59,8 +59,4 @@ std::string Client::getHostName() const { return _hostname; }
 void Client::setServerName(const std::string& servername) { _servername = servername; }
 std::string Client::getServerName() const { return _servername; }
 
-//ajouter 
-std::string Client::ClientHostmask()
-{
-    return (":" + _nickname + "!" + _username + "@" + _ip);
-}
+std::string Client::ClientHostmask() { return (":" + _nickname + "!" + _username + "@" + _ip); }
