@@ -40,6 +40,8 @@ int Server::getServerSocket() const
     return _serverSocket;
 }
 
+std::map<std::string, Channel>& Server::getChannels()  { return this->_channels; }
+
 //////////
 
 std::map<int , Client> & Server::getAllClients()

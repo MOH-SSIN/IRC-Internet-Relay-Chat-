@@ -49,6 +49,7 @@ class Server
         Client* findClientByNickname(const std::string& nickname);
 
         void prodcastNickUpdated(Client &client, const std::string &oldNickname);
+        std::map<std::string, Channel>& getChannels();
 };
 
 #endif

@@ -29,10 +29,14 @@ void    handle_whois_request(Server &server, Client &client, Message &msg)
     //:server 311 <requester> <nick> <user> <host> * :<realname>
     client.envoyerMessage(RPL_WHOISUSER(client.getNickname(), nickname, username, hostname, realname));
 
-    //:server 318 <requester> <nick> :End of /WHOIS list
-    client.envoyerMessage(RPL_ENDOFWHOIS(client.getNickname(), target_nick));
 
     std::string channels_list = "";
+    std::map<std::string, Channel>::iterator it; 
+    for (it = server.getChannels().begin() ; it != server.getChannels().end(); ++it)
+    {
+        if (it->second.isMember(target_client))
+                channels_list += it->second.getName() + " ";
+    }
     /*
         #hna 5asna channels ok!!
         ICI : Tu devras parcourir la liste des channels du serveur 
@@ -43,7 +47,8 @@ void    handle_whois_request(Server &server, Client &client, Message &msg)
             channels_list += "#" + canal_name + " ";
         }
     */
-    if (!channels_list.empty())
+    std::cout << "channels_list = " << channels_list << "\n";
+	if (!channels_list.empty())
     {
         //suprimer le akhire espace
         if (channels_list.at(channels_list.size() - 1) == ' ')
@@ -52,4 +57,6 @@ void    handle_whois_request(Server &server, Client &client, Message &msg)
         //:nom_du_serveur 319 <ton_pseudo> <pseudo_cible> :[list chanels]
         client.envoyerMessage(RPL_WHOISCHANNELS(client.getNickname(), target_nick, channels_list));
     }
+    //:server 318 <requester> <nick> :End of /WHOIS list
+    client.envoyerMessage(RPL_ENDOFWHOIS(client.getNickname(), target_nick));
 }
