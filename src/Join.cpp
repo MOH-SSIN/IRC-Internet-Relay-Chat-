@@ -8,41 +8,46 @@ void handle_join_request(Server &server, Client &client, Message &msg)
     (void)server;
     (void)client;
     (void)msg;
-}
+    //cette code selemnt pour tester les channels pour la commande Whois
+    /*
+    if (msg.args.empty())
+        return;
 
-
-/*
-void handle_join_request(Server &server, Client &client, Message &msg)
-{
-    (void)server;
-    (void)client;
-    (void)msg;
     std::string channel_name = msg.args[0];
 
-    // Sécurité de base : un canal IRC doit commencer par #
     if (channel_name[0] != '#')
         channel_name = "#" + channel_name;
-    server._channels[channel_name].addMember(&client);
 
-    // 3. Notifier le client que le JOIN a réussi (indispensable pour LimeChat !)
-    // Format standard : :pseudo!username@host JOIN :#nom_canal
-    std::string join_notif = ":" + client.getNickname() + "!" + client.getUsername() + "@" + client.getHostName() + " JOIN :" + channel_name + "\r\n";
-    client.envoyerMessage(join_notif);
+    // On ajoute le client dans le canal
+    // Dans handle_join_request :
+    server.getChannels()[channel_name].addMember(&client);
 
-    // // Optionnel pour le test : Envoyer un petit message pour confirmer
-    // client.envoyerMessage(":IRCServer 332 " + client.getNickname() + " " + channel_name + " :Canal de test pour le WHOIS !\r\n");
+    // SI TU AS UN SETTER, TU FAIS ÇA :
+    server.getChannels()[channel_name].setName(channel_name);
+
+    // ==================== CODE DE TEST SEULEMENT ====================
+    std::cout << "\n--- [TEST JOIN] DEBUT DU VERIFICATION ---" << std::endl;
+    
+    // 1. On récupère le canal qu'on vient de cibler
+    Channel &test_channel = server.getChannels()[channel_name];
+    
+    // 2. On affiche la taille du vecteur _members de ce canal
+    std::cout << "Nom du canal cree : " << test_channel.getName() << std::endl;
+    std::cout << "Nombre de membres dans " << channel_name << " : " << test_channel.getMembers().size() << std::endl;
+    
+    // 3. On vérifie directement si notre client est dedans avec isMember
+    if (test_channel.isMember(&client))
+    {
+        std::cout << "✅ SUCCESS : Le client '" << client.getNickname() << "' (Adresse: " << &client << ") est bien dans le canal !" << std::endl;
+    }
+    else
+    {
+        std::cout << "❌ ERROR : Le client n'est PAS trouve dans le canal !" << std::endl;
+    }
+    std::cout << "--- [TEST JOIN] FIN DU VERIFICATION ---\n" << std::endl;
+    // ================================================================
+
+    std::string reply = ":" + client.getNickname() + "!" + client.getUsername() + "@" + client.getHostName() + " JOIN :" + channel_name + "\r\n";
+    client.envoyerMessage(reply);
+    */
 }
-
-pass pass 
-nick mohcine
-user mohcine 0 * mohcine
-
-mtnsach trj3e public dyal  _channels privete ok 
-
-*/
-
-/* 
-    std::string channel_name = msg.args[0];
-    std::string join_notif = ":" + client.getNickname() + "!" + client.getUsername() + "@" + client.getHostName() + " JOIN :" + channel_name + "\r\n";
-    client.envoyerMessage(join_notif);}
- */

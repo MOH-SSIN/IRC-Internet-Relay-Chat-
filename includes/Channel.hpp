@@ -19,6 +19,7 @@ class Channel
         ~Channel();
 
         std::string                 getName() const;
+        void setName(std::string name);
         const std::vector<Client*>& getMembers() const;
 
         // Fonctions indispensables pour gerer les membres

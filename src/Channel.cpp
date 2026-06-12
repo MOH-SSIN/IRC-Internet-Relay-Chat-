@@ -8,6 +8,8 @@ Channel::~Channel() {}
 
 std::string Channel::getName() const { return this->_nameChannel; }
 
+void Channel::setName(std::string name) { _nameChannel = name; }
+
 const std::vector<Client*>& Channel::getMembers() const { return this->_members; }
 
 // Ajoute un client au canal s'il n'y est pas deja
