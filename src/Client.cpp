@@ -4,14 +4,14 @@
 // Client::Client() : _fd(-1), _buffer("") {}
 Client::Client() : 
     _fd(-1), _ip(""), _host(""), _buffer(""), 
-    _nickname(""), _username(""), _realname(""),
+    _nickname(""), _username(""), _realname(""), _servername(IRC_SERVER_PREFIX) ,
     _hasGivenPassword(false), _hasGivenNickname(false), _hasGivenUsername(false), _isAuthenticated(false) 
 {}
 
 // Client::Client(int fd, const std::string &ip) : _fd(fd), _ip(ip), _host(ip), _buffer("") {}
 Client::Client(int fd, const std::string &ip) : 
     _fd(fd), _ip(ip), _host(ip), _buffer(""), 
-    _nickname(""), _username(""), _realname(""),
+    _nickname(""), _username(""), _realname(""), _servername(IRC_SERVER_PREFIX) ,
     _hasGivenPassword(false), _hasGivenNickname(false), _hasGivenUsername(false), _isAuthenticated(false) 
 {}
 

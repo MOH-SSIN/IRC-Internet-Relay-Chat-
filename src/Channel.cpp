@@ -1,55 +1,60 @@
 #include "../includes/Channel.hpp"
 
-Channel::Channel() : name_channel("") {}
+Channel::Channel() : _nameChannel("") {}
 
-Channel::Channel(std::string name) : name_channel(name) {}
+Channel::Channel(std::string name) : _nameChannel(name) {}
 
 Channel::~Channel() {}
 
-std::string Channel::getName() const { 
-    return this->name_channel; 
+std::string Channel::getName() const { return this->_nameChannel; }
+
+const std::vector<Client*>& Channel::getMembers() const { return this->_members; }
+
+// Ajoute un client au canal s'il n'y est pas deja
+void Channel::addMember(Client* client)
+{
+    if (client && !isMember(client))
+        this->_members.push_back(client);
 }
 
-const std::vector<Client*>& Channel::getMembers() const { 
-    return this->members; 
-}
-
-void Channel::addMember(Client* client) {
-    if (client && !isMember(client)) {
-        this->members.push_back(client);
-    }
-}
-
-void Channel::removeMember(Client* client) {
-    if (!client) return;
+// Supprime un client du canal (utile si un client se deconnecte)
+void Channel::removeMember(Client* client)
+{
+    if (!client)
+        return;
     std::vector<Client*>::iterator it;
-    for (it = this->members.begin(); it != this->members.end(); ++it) {
-        if (*it == client) {
-            this->members.erase(it);
+    for (it = this->_members.begin(); it != this->_members.end(); ++it)
+    {
+        if (*it == client)
+        {
+            this->_members.erase(it);
             break;
         }
     }
 }
 
-bool Channel::isMember(Client* client) {
-    if (!client) return false;
+// Vérifie si un client est présent dans ce canal
+bool Channel::isMember(Client* client)
+{
+    if (!client)
+        return false;
     std::vector<Client*>::iterator it;
-    for (it = this->members.begin(); it != this->members.end(); ++it) {
-        if (*it == client) {
+    for (it = this->_members.begin(); it != this->_members.end(); ++it)
+    {
+        if (*it == client)
             return true;
-        }
     }
     return false;
 }
 
 // Envoie le message à tous les membres du canal (sauf à senderFd)
-void Channel::broadcast(const std::string &message, int senderFd) {
+void Channel::broadcast(const std::string &message, int senderFd)
+{
     std::vector<Client*>::iterator it;
-    for (it = this->members.begin(); it != this->members.end(); ++it) {
-        // Supposons que ton client a une méthode getFd() pour avoir son socket
-        if ((*it)->getSocket() != senderFd) {
+    for (it = this->_members.begin(); it != this->_members.end(); ++it)
+    {
+        if ((*it)->getSocket() != senderFd)
             (*it)->envoyerMessage(message);
-        }
     }
 }
 

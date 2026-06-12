@@ -8,8 +8,9 @@ class Channel
 {
     private :
 
-        std::string name_channel;
-        std::vector<Client*> members;
+        std::string                 _nameChannel;
+        //liste des membres du channel
+        std::vector<Client*>        _members;
 
     public :
 
@@ -17,16 +18,17 @@ class Channel
         Channel(std::string name);
         ~Channel();
 
-        std::string getName() const;
+        std::string                 getName() const;
         const std::vector<Client*>& getMembers() const;
 
-        // Fonctions indispensables pour gérer les membres
-        void addMember(Client* client);
-        void removeMember(Client* client);
-        bool isMember(Client* client);
+        // Fonctions indispensables pour gerer les membres
+        void                        addMember(Client* client);
+        void                        removeMember(Client* client);
+        bool                        isMember(Client* client);
 
         // La fonction de diffusion dont tu as besoin !
-        void broadcast(const std::string &message, int senderFd);
+        //senderFd permet d'éviter que celui qui parle reçoive son propre message
+        void                        broadcast(const std::string &message, int senderFd);
 };
 
 #endif

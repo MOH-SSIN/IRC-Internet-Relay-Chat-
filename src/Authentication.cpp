@@ -112,8 +112,10 @@ void verify_names (Client& c, Message msg, std::map<int, Client>& allClients)
             return ;
         }
         c.setUsername(msg.args[0]);
-        c.setHostName(msg.args[1]);
-        c.setServerName(msg.args[2]);
+        /*
+        c.setServerName(msg.args[1]); -> C'est deja fait avec l'IP (_host) !
+        c.setServerName(msg.args[2]); -> C'est deja fait avec _servername !
+        */
         // Extraction propre du REALNAME (qui commence par un ':' et peut contenir des espaces)
         std::string realname;
         if (msg.args[3][0] == ':')
@@ -154,12 +156,14 @@ void UpdateNickname(Client &client, Server &server, Message msg, std::map<int, C
     std::string oldNickname = client.getNickname();
     client.setNickname(msg.args[0]);
     // C'est ce message exact qui fait changer le nom dans l'interface de LimeChat ok
-    std::string confirm = ":" + oldNickname + " NICK " + client.getNickname() + "\r\n";
-    client.envoyerMessage(confirm);
+    // std::string confirm = ":" + oldNickname + " NICK " + client.getNickname() + "\r\n";
+
+    client.envoyerMessage(RPL_NICK(oldNickname, client.getUsername(), client.getHostName(), client.getNickname()));
+    // client.envoyerMessage(confirm);
 
     (void)server;
     // 6. Notifier tous les autres usagers qui partagent un Channel avec lui
-    // prodcastNickUpdated(server, client, oldNickname);
+    server.prodcastNickUpdated(client, oldNickname);
 }
 
 
@@ -194,6 +198,7 @@ int handle_authentication(Client &client, Message msg, Server& server)
         {
             verify_names(client, msg, server.getAllClients());
         }
+        //o ila dart pass apres b9it 4i kn5b9e f les commande !!
     }
     if (!client.isAuthenticated() && client.hasGivenPassword() &&
         client.hasGivenNickname() && client.hasGivenUsername())

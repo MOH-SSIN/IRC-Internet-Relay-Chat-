@@ -2,6 +2,7 @@
 #define CLIENT_HPP
 
 #include "../includes/Utils.hpp"
+#include "../includes/IrcReply.hpp"
 
 class Client
 {

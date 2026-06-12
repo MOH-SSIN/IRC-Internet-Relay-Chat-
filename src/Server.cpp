@@ -2,6 +2,7 @@
 #include "../includes/Client.hpp"
 #include "../includes/Utils.hpp"
 #include "../includes/Message.hpp"
+#include "../includes/Channel.hpp"
 
 //////////
 
@@ -257,6 +258,29 @@ Client* Server::findClientByNickname(const std::string& nickname)
     
     // Si la boucle se termine sans rien trouver, on retourne NULL
     return NULL;
+}
+
+void Server::prodcastNickUpdated(Client &client, const std::string &oldNickname)
+{
+    // 1. Préparer le message officiel IRC de changement de pseudo
+    // Exemple : :mohcine NICK mohcine2\r\n
+    std::string message = ":" + oldNickname + " NICK " + client.getNickname() + "\r\n";
+
+    // 2. Parcourir tous les canaux présents sur ton serveur
+    std::map<std::string, Channel>::iterator it;
+    for (it = this->_channels.begin(); it != this->_channels.end(); ++it)
+    {
+        // it->first  est le nom du canal (ex: "#1337")
+        // it->second est l'objet Channel
+        
+        // 3. Si le client fait partie de ce canal
+        if (it->second.isMember(&client))
+        {
+            // 4. On utilise la fonction broadcast du canal pour envoyer le message
+            // à tous les autres membres (en passant le FD du client pour l'exclure)
+            it->second.broadcast(message, client.getSocket());
+        }
+    }
 }
 
 /////

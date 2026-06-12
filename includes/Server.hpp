@@ -3,6 +3,9 @@
 
 #include "../includes/Utils.hpp"
 #include "../includes/Client.hpp"
+#include "../includes/Channel.hpp"
+#include "../includes/IrcReply.hpp"
+
 
 class Server
 {
@@ -12,6 +15,7 @@ class Server
         int                         _serverSocket;
         std::vector<struct pollfd>  _fds;
         std::map<int , Client>      _clients;
+        std::map<std::string, Channel> _channels; // La map des canaux pour ton collègue
 
     public:
         Server();
@@ -43,6 +47,8 @@ class Server
         void printBanner(void);
 
         Client* findClientByNickname(const std::string& nickname);
+
+        void prodcastNickUpdated(Client &client, const std::string &oldNickname);
 };
 
 #endif
