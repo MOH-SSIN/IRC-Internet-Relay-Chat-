@@ -29,7 +29,6 @@ void    handle_whois_request(Server &server, Client &client, Message &msg)
     //:server 311 <requester> <nick> <user> <host> * :<realname>
     client.envoyerMessage(RPL_WHOISUSER(client.getNickname(), nickname, username, hostname, realname));
 
-
     std::string channels_list = "";
     std::map<std::string, Channel>::iterator it; 
     for (it = server.getChannels().begin() ; it != server.getChannels().end(); ++it)
@@ -37,20 +36,9 @@ void    handle_whois_request(Server &server, Client &client, Message &msg)
         if (it->second.isMember(target_client))
                 channels_list += it->second.getName() + " ";
     }
-    /*
-        #hna 5asna channels ok!!
-        ICI : Tu devras parcourir la liste des channels du serveur 
-        ou les canaux de ton target_client pour récupérer leurs noms.
-        Exemple fictif :
-        for (parcourir les canaux du client)
-        {
-            channels_list += "#" + canal_name + " ";
-        }
-    */
-    std::cout << "channels_list = " << channels_list << "\n";
+
 	if (!channels_list.empty())
     {
-        //suprimer le akhire espace
         if (channels_list.at(channels_list.size() - 1) == ' ')
             channels_list.erase(channels_list.size() - 1);
 

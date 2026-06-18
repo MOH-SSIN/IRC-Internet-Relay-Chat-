@@ -1,8 +1,8 @@
-#ifndef IRCREPLY_HPP
-#define IRCREPLY_HPP
+#ifndef                                                         IRCREPLY_HPP
+#define                                                         IRCREPLY_HPP
 
-#define IRC_SERVER_PREFIX std::string("IRCServer")
-#define IRC_LINE_END "\r\n"
+#define                                                         IRC_SERVER_PREFIX std::string("IRCServer")
+#define                                                         IRC_LINE_END "\r\n"
 
 // Le format IRC correct => :prefix CODE target :message
 
@@ -22,16 +22,6 @@
 
 //Replays :
 #define RPL_WELCOME(target, msg)                                ":" + IRC_SERVER_PREFIX + " 001 " + target + " :" + msg + IRC_LINE_END
-#define RPL_NICK(oldnick, username, userhost, newnick)                    ":" + oldnick + "!" + username + "@" + userhost + " NICK :" + newnick + IRC_LINE_END
-
-
+#define RPL_NICK(oldnick, username, userhost, newnick)          ":" + oldnick + "!" + username + "@" + userhost + " NICK :" + newnick + IRC_LINE_END
 
 #endif
-
-
-/*
-
-remarque bach nchofe bli ktw93e une prodcast une foi changer une nick name 
-njrbha f Limechat ok njoini dka user mez-zahi o7ta mohcine onchofe wach ktwslo wala la wakha rah 5ase ndire chala 7wije howa kifach ajouti mohcine !!
-
-*/

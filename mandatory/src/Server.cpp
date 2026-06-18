@@ -25,28 +25,30 @@ Server::Server(int port, std::string password)
     this->_password = password;
 }
 
-int Server::getPort() const
-{
-    return _port;
-}
+int Server::getPort() const { return _port; }
 
-const std::string& Server::getPassword() const
-{
-    return _password;
-}
+const std::string& Server::getPassword() const { return _password; }
 
-int Server::getServerSocket() const
-{
-    return _serverSocket;
-}
+int Server::getServerSocket() const { return _serverSocket; }
 
 std::map<std::string, Channel>& Server::getChannels()  { return this->_channels; }
 
+std::map<int , Client> & Server::getAllClients() { return (_clients); }
+
 //////////
 
-std::map<int , Client> & Server::getAllClients()
+void Server::closeSockets()
 {
-    return (_clients);
+	for (size_t index = 0; index < _clients.size(); index++)
+	{
+		int clientFd = _clients[index].getSocket();
+
+		if (clientFd != -1)
+			close(clientFd);
+	}
+
+	if (_serverSocket != -1)
+		close(_serverSocket);
 }
 
 void Client::envoyerMessage(const std::string &message)
@@ -75,21 +77,28 @@ void Server::removeClient(int index)
     if (!client)
 		return ;
     /*
-        attention : apres suppression dyal 'client' avec index 5ase mool channel i suprimer client man channel ok !!
+        !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+        !!   remove from all channels   !!
+        !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
     */
+    std::map<std::string, Channel> &channels = this->getChannels();
+
+    for (std::map<std::string, Channel>::iterator it = channels.begin();
+         it != channels.end();
+         ++it)
+    {
+        it->second.removeMember(client);
+    }
 }
 
 void Server::disconnectClient(size_t index)
 {
     int client_fd = _fds[index].fd;
 
-    // 1. Fermer le socket
     close(client_fd);
 
-    // 2. Retirer le client du tableau de poll
     _fds.erase(_fds.begin() + index);
 
-    // 3. Supprimer le client de tes containers (ex: std::map<int, Client>)
     _clients.erase(client_fd);
 }
 
@@ -143,22 +152,22 @@ void Server::acceptNewClient()
     struct sockaddr_in clientAddr;
     socklen_t clientLen = sizeof(clientAddr);
 
-    // accept() cree une TOUTE NOUVELLE socket dediee a ce client precis
     int clientSocket = accept(_serverSocket, (struct sockaddr *)&clientAddr, &clientLen);
     if (clientSocket == -1)
     {
         std::cerr << "[ERROR] accept() failed" << std::endl;
         return;
     }
-    // 2. EXIGENCE DU SUJET : On rend immediatement cette nouvelle socket NON-BLOQUANTE
+
     if (fcntl(clientSocket, F_SETFL, O_NONBLOCK) == -1)
     {
         close(clientSocket);
         std::cerr << "[ERROR] fcntl() failed on client" << std::endl;
         return;
     }
+
     std::string clientIp = inet_ntoa(clientAddr.sin_addr);
-    // 3. On prepare la structure pollfd pour ce nouveau client
+
     struct pollfd clientPollFd;
     clientPollFd.fd = clientSocket;
     clientPollFd.events = POLLIN;
@@ -176,31 +185,26 @@ void Server::initServer()
 {
     struct sockaddr_in addr;
 
-    //Creation de la socket
     _serverSocket = socket(AF_INET, SOCK_STREAM, 0);
     if (_serverSocket == -1)
         throw std::runtime_error("Failed to create socket");
-    //Option pour redemarrer vite (REUSEADDR)
+
     int enable = 1;
     if (setsockopt(_serverSocket, SOL_SOCKET, SO_REUSEADDR, &enable, sizeof(enable)) == -1)
         throw std::runtime_error("Failed to set socket options");
     
-    //Mode NON-BLOQUANT (Exigence sujet)
     if (fcntl(_serverSocket, F_SETFL, O_NONBLOCK) == -1)
         throw std::runtime_error("Failed to set non-blocking mode");
     
-    //Preparation de l'adresse et Bind
     addr.sin_family = AF_INET;
     addr.sin_addr.s_addr = INADDR_ANY; // Ecoute sur toutes les interfaces
     addr.sin_port = htons(_port);      // Conversion en format reseau (Big Endian)
     if (bind(_serverSocket, (struct sockaddr *)&addr, sizeof(addr)) == -1)
         throw std::runtime_error("Failed to bind socket");
     
-    //Listen
     if (listen(_serverSocket, SOMAXCONN) == -1)
         throw std::runtime_error("Failed to listen");
 
-    //Ajouter la socket au vecteur pollfd
     struct pollfd serverPollFd;
     serverPollFd.fd = _serverSocket;
     serverPollFd.events = POLLIN;
@@ -210,7 +214,6 @@ void Server::initServer()
 
 //////////
 
-// Dans Server.cpp ou main.cpp
 void Server::printBanner(void)
 {
     std::cout << BLUE;
@@ -244,44 +247,25 @@ void Server::printBanner(void)
 
 Client* Server::findClientByNickname(const std::string& nickname)
 {
-    // On crée un itérateur pour parcourir toute la map des clients
     std::map<int, Client>::iterator it;
     
     for (it = this->_clients.begin(); it != this->_clients.end(); ++it)
     {
-        // it->first  est le socket (int)
-        // it->second est l'objet Client
         if (it->second.getNickname() == nickname)
-        {
-            // On retourne l'adresse du client trouvé dans la map
             return &(it->second);
-        }
     }
-    
-    // Si la boucle se termine sans rien trouver, on retourne NULL
     return NULL;
 }
 
 void Server::prodcastNickUpdated(Client &client, const std::string &oldNickname)
 {
-    // 1. Préparer le message officiel IRC de changement de pseudo
-    // Exemple : :mohcine NICK mohcine2\r\n
     std::string message = ":" + oldNickname + " NICK " + client.getNickname() + "\r\n";
 
-    // 2. Parcourir tous les canaux présents sur ton serveur
     std::map<std::string, Channel>::iterator it;
     for (it = this->_channels.begin(); it != this->_channels.end(); ++it)
-    {
-        // it->first  est le nom du canal (ex: "#1337")
-        // it->second est l'objet Channel
-        
-        // 3. Si le client fait partie de ce canal
+    {   
         if (it->second.isMember(&client))
-        {
-            // 4. On utilise la fonction broadcast du canal pour envoyer le message
-            // à tous les autres membres (en passant le FD du client pour l'exclure)
             it->second.broadcast(message, client.getSocket());
-        }
     }
 }
 
@@ -289,10 +273,8 @@ void Server::prodcastNickUpdated(Client &client, const std::string &oldNickname)
 
 void Server::run()
 {
-    // std::cout << YELLOW "➤ Server is running... Waiting for connections 🌐"  << RESET << std::endl;
     this->printBanner();
 
-    // La boucle tourne a l'infini tant qu'on ne fait pas Ctrl+C (signal_flag passe à true)
     while (Server::signal_flag == false)
     {
         // (Bloquant, 0% CPU)
@@ -301,16 +283,12 @@ void Server::run()
             throw std::runtime_error("poll() failed");
         if (pollCount < 0)
             continue;
-        //On parcourt notre vecteur _fds pour voir qui a de l'activite
         for (size_t i = 0; i < _fds.size(); i++)
         {
-            // On verifie si le Kernel a allume le bit POLLIN sur cette socket
             if (_fds[i].revents & POLLIN)
             {
-                // Evenement POLLIN sur le serveur = NOUVEAU CLIENT QUI FRAPPE A LA PORTE
                 if (_fds[i].fd == _serverSocket)
                     acceptNewClient();
-                // Evenement POLLIN sur un client = LE CLIENT A ENVOYE UN MESSAGE (OU S'EST DECONNECTE)
                 else
                 {
                     size_t old_size = _fds.size();

@@ -4,9 +4,6 @@
 #include "../includes/Utils.hpp"
 #include "../includes/IrcReply.hpp"
 
-// #define PREFIX ":IRCServer "
-// #define POSTFIX "\r\n" 
-// #define RPL_WELCOME(sender, msg) (":ewbwef 001 " + sender + " :" + msg + POSTFIX)
 
 void verify_password(const std::string password, Message msg, Client &client)
 {
@@ -21,7 +18,6 @@ void verify_password(const std::string password, Message msg, Client &client)
     {
         client._hasGivenPassword = false;
         client.envoyerMessage(ERR_PASSWDMISMATCH("*"));
-        // client.envoyerMessage(ERR_PASSWDMISMATCH(client.getNickname()));
     }
 }
 
@@ -33,29 +29,23 @@ bool NickNameValide(const Message & msg)
     const std::string& nick = msg.args[0];
     char first = nick[0];
 
-    // premier caractère
     if (!std::isalpha(first) &&
         first != '[' && first != ']' &&
         first != '\\' && first != '`' &&
         first != '^' && first != '{' &&
         first != '}')
         return false;
-
-    // reste du nickname
+    
     for (size_t i = 1; i < nick.length(); i++)
     {
         char c = nick[i];
-
         if (std::isalnum(c))
             continue;
-
         if (c == '-' || c == '[' || c == ']' || c == '\\' ||
             c == '`' || c == '^' || c == '{' || c == '}')
             continue;
-
         return false;
     }
-
     return true;
 }
 
@@ -75,9 +65,6 @@ bool check_Dupplicated(Message msg, std::map<int, Client>& clients)
 
 void verify_names (Client& c, Message msg, std::map<int, Client>& allClients)
 {
-    // (void)allClients;
-    // (void)c;
-    // (void)msg;
     if (msg.command == "NICK")
     {
         if (msg.args.size() < 1 || msg.args[0].empty())
@@ -113,15 +100,14 @@ void verify_names (Client& c, Message msg, std::map<int, Client>& allClients)
         }
         c.setUsername(msg.args[0]);
         /*
-        c.setServerName(msg.args[1]); -> C'est deja fait avec l'IP (_host) !
-        c.setServerName(msg.args[2]); -> C'est deja fait avec _servername !
+            c.setServerName(msg.args[1]); -> C'est deja fait avec l'IP (_host) !
+            c.setServerName(msg.args[2]); -> C'est deja fait avec _servername !
         */
-        // Extraction propre du REALNAME (qui commence par un ':' et peut contenir des espaces)
         std::string realname;
         if (msg.args[3][0] == ':')
         {
             realname = msg.args[3].substr(1);
-            for (size_t j = 4; j < msg.args.size(); j++)//j=4 ou 5 ici!!
+            for (size_t j = 4; j < msg.args.size(); j++)
             {
                 realname += " " + msg.args[j];
             }
@@ -140,29 +126,22 @@ void UpdateNickname(Client &client, Server &server, Message msg, std::map<int, C
     if (msg.args.empty() || msg.args[0].empty())
     {
         client.envoyerMessage(ERR_NONICKNAMEGIVEN(client.getNickname()));
-        return;
+        return ;
     }
-    //Verifier si le nouveau nickname respecte la syntaxe RFC
     if (!NickNameValide(msg))
     {
         client.envoyerMessage(ERR_ERRONEUSNICKNAME(msg.args[0]));
-        return;
+        return ;
     }
     if (check_Dupplicated(msg, clients))
     {
         client.envoyerMessage(ERR_NICKNAMEINUSE(msg.args[0]));
-        return;
+        return ;
     }
     std::string oldNickname = client.getNickname();
     client.setNickname(msg.args[0]);
-    // C'est ce message exact qui fait changer le nom dans l'interface de LimeChat ok
-    // std::string confirm = ":" + oldNickname + " NICK " + client.getNickname() + "\r\n";
-
     client.envoyerMessage(RPL_NICK(oldNickname, client.getUsername(), client.getHostName(), client.getNickname()));
-    // client.envoyerMessage(confirm);
 
-    (void)server;
-    // 6. Notifier tous les autres usagers qui partagent un Channel avec lui
     server.prodcastNickUpdated(client, oldNickname);
 }
 
@@ -198,7 +177,7 @@ int handle_authentication(Client &client, Message msg, Server& server)
         {
             verify_names(client, msg, server.getAllClients());
         }
-        //o ila dart pass apres b9it 4i kn5b9e f les commande !!
+        //! je dois faire une test des commande incorect apres tap pass
     }
     if (!client.isAuthenticated() && client.hasGivenPassword() &&
         client.hasGivenNickname() && client.hasGivenUsername())
@@ -209,14 +188,3 @@ int handle_authentication(Client &client, Message msg, Server& server)
     }
     return (1);
 }
-
-/* 
-
-    - je dois comprendre pourquoi on vifier le nick dans le USER block
-    - regarder les message de Lime chat une fois on enter une nom de nick deja exist !! il afchier deux afichage !! mais netcat
-    il afficher selment une message `:Nickname is already in use ` mais LimeChat il afficher 
-    21:39 <1337_mohcine> Error(433): Nickname is already in use
-    21:39 <1337_mohcine> Error(432): Erroneous nickname
-    pourquoi pas une seule message !! comme netcat .
-
- */

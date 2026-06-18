@@ -4,7 +4,6 @@
 #include "../includes/Utils.hpp"
 #include "../includes/IrcReply.hpp"
 
-//
 std::string cleanAndToUpper(const std::string& str)
 {
     std::string result = str;
@@ -38,10 +37,7 @@ void parse_message(const std::string &msg_line, Client &client, Server &server)
         return;
 
     if (client.isAuthenticated() == false)
-    {
-        // Optionnel : envoyer un message d'erreur au client ici
         return;
-    }
 
     if (msg.command == "JOIN")
         handle_join_request(server, client, msg);
@@ -55,13 +51,8 @@ void parse_message(const std::string &msg_line, Client &client, Server &server)
         handle_mode_request(server, client, msg);
     else if (msg.command == "KICK")
         handle_kick_request(server, client, msg);
-    //ajouter
     else if (msg.command == "WHOIS")
         handle_whois_request(server, client, msg);
     else
-    {
-        //Si la commande n'existe pas dans ton code
         client.envoyerMessage(ERR_UNKNOWNCOMMAND("*", msg.command));
-    }
-
 }
